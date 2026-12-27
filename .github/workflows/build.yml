@@ -7,7 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o DELTrash.zip
+      - name: Unpack newest zip
+        run: |
+          ZIP=$(ls -t DELTrash*.zip | head -n1)
+          for f in DELTrash*.zip; do echo "$f"; unzip -p "$f" DELTrash/app/build.gradle.kts | grep versionName; done
+          ZIP=$(for f in DELTrash*.zip; do v=$(unzip -p "$f" DELTrash/app/build.gradle.kts | grep -o 'versionCode = [0-9]*' | grep -o '[0-9]*'); echo "$v $f"; done | sort -rn | head -n1 | cut -d' ' -f2-)
+          rm -rf DELTrash
+          unzip -o "$ZIP"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
