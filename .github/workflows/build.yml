@@ -7,22 +7,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack newest zip
+
+      - name: Unpack the only zip
         run: |
-          ZIP=$(ls -t DELTrash*.zip | head -n1)
-          for f in DELTrash*.zip; do echo "$f"; unzip -p "$f" DELTrash/app/build.gradle.kts | grep versionName; done
-          ZIP=$(for f in DELTrash*.zip; do v=$(unzip -p "$f" DELTrash/app/build.gradle.kts | grep -o 'versionCode = [0-9]*' | grep -o '[0-9]*'); echo "$v $f"; done | sort -rn | head -n1 | cut -d' ' -f2-)
-          rm -rf DELTrash
-          unzip -o "$ZIP"
+          shopt -s nullglob nocaseglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "::error::Need exactly one zip in the repository root, found ${#zips[@]}"
+            exit 1
+          fi
+          echo "Archive: ${zips[0]}"
+          unzip -q "./${zips[0]}" -d unpacked
+          settings=$(find unpacked -name 'settings.gradle*' -not -path '*/__MACOSX/*' | head -n1)
+          if [ -z "$settings" ]; then
+            echo "::error::No Gradle project inside the zip"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$settings")" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
-      - run: gradle -p DELTrash assembleDebug --stacktrace
+          gradle-version: "9.6.0"
+
+      - run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: DELTrash-apk
-          path: DELTrash/app/build/outputs/apk/debug/*.apk
+          path: unpacked/**/outputs/apk/debug/*.apk
+          if-no-files-found: error
