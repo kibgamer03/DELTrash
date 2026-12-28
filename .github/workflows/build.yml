@@ -1,53 +1,91 @@
-name: Build APK
+name: Build DELTrash Release
+
 on:
   push:
     paths:
       - '*.[zZ][iI][pP]'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Unpack the only zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack project ZIP
+        shell: bash
         run: |
           shopt -s nullglob nocaseglob
           zips=(*.zip)
-          if [ ${#zips[@]} -eq 0 ]; then
-            echo "::notice::No zip found, skipping build"
-            exit 0
-          fi
+
           if [ ${#zips[@]} -ne 1 ]; then
-            echo "::error::Need exactly one zip in the repository root, found ${#zips[@]}"
+            echo "::error::Expected exactly one project ZIP"
             exit 1
           fi
-          echo "Archive: ${zips[0]}"
+
           unzip -q "./${zips[0]}" -d unpacked
-          settings=$(find unpacked -name 'settings.gradle*' -not -path '*/__MACOSX/*' | head -n1)
+
+          settings=$(find unpacked \
+            -name 'settings.gradle*' \
+            -not -path '*/__MACOSX/*' | head -n1)
+
           if [ -z "$settings" ]; then
-            echo "::error::No Gradle project inside the zip"
+            echo "::error::Gradle project not found"
             exit 1
           fi
+
           echo "PROJECT_DIR=$(dirname "$settings")" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-java@v4
-        if: env.PROJECT_DIR != ''
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
-        if: env.PROJECT_DIR != ''
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
 
-      - run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
-        if: env.PROJECT_DIR != ''
+      - name: Prepare release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DELTRASH_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DELTRASH_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DELTRASH_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DELTRASH_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || \
+             [ -z "$STORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || \
+             [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing release signing secrets"
+            exit 1
+          fi
 
-      - uses: actions/upload-artifact@v4
-        if: env.PROJECT_DIR != ''
+          echo "$KEYSTORE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/deltrash-release.jks"
+
+          test -s "$RUNNER_TEMP/deltrash-release.jks"
+
+          echo "DELTRASH_KEYSTORE_PATH=$RUNNER_TEMP/deltrash-release.jks" >> "$GITHUB_ENV"
+          echo "DELTRASH_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DELTRASH_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DELTRASH_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        run: gradle -p "$PROJECT_DIR" assembleRelease --stacktrace
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
         with:
-          name: DELTrash-apk
-          path: unpacked/**/outputs/apk/debug/*.apk
+          name: DELTrash-v1.10-release
+          path: unpacked/**/outputs/apk/release/*.apk
           if-no-files-found: error
+          retention-days: 30
