@@ -1,6 +1,8 @@
 name: Build APK
 on:
   push:
+    paths:
+      - '*.[zZ][iI][pP]'
   workflow_dispatch:
 jobs:
   build:
@@ -12,6 +14,10 @@ jobs:
         run: |
           shopt -s nullglob nocaseglob
           zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "::notice::No zip found, skipping build"
+            exit 0
+          fi
           if [ ${#zips[@]} -ne 1 ]; then
             echo "::error::Need exactly one zip in the repository root, found ${#zips[@]}"
             exit 1
@@ -26,17 +32,21 @@ jobs:
           echo "PROJECT_DIR=$(dirname "$settings")" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
+        if: env.PROJECT_DIR != ''
         with:
           distribution: temurin
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        if: env.PROJECT_DIR != ''
         with:
           gradle-version: "9.6.0"
 
       - run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+        if: env.PROJECT_DIR != ''
 
       - uses: actions/upload-artifact@v4
+        if: env.PROJECT_DIR != ''
         with:
           name: DELTrash-apk
           path: unpacked/**/outputs/apk/debug/*.apk
