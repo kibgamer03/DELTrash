@@ -1,0 +1,28 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Optional translation, enabled by default, uses Google Translate and MyMemory.
+
+Categories:
+  - System
+License: GPL-3.0-only
+AuthorName: kibgamer03
+SourceCode: https://github.com/kibgamer03/DELTrash
+IssueTracker: https://github.com/kibgamer03/DELTrash/issues
+
+AutoName: DELTrash
+
+RepoType: git
+Repo: https://github.com/kibgamer03/DELTrash.git
+
+Builds:
+  - versionName: '1.12'
+    versionCode: 1012
+    commit: v1.12
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.12'
+CurrentVersionCode: 1012
