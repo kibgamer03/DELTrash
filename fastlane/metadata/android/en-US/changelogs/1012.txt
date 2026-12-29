@@ -1,0 +1,1 @@
+New application ID, preparation for F-Droid.

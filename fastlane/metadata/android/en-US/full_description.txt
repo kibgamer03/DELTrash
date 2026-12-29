@@ -1,0 +1,17 @@
+DELTrash removes unwanted system apps and bloatware for the current user. No root required: it works through Shizuku.
+
+Features:
+
+* Search apps by name or package, filter system and removed apps
+* Recommendations for ads, analytics and manufacturer bloatware
+* Restore removed system apps
+* History of removals
+* App descriptions from the Universal Android Debloater database
+* Protection of key system components
+* Material You colors and themes
+
+Requirements: Android 8.0+ and a running Shizuku service.
+
+Internet is used to download the description database and to translate text with Google Translate or MyMemory.
+
+Warning: data of removed apps is lost. Removing system packages may break your device.
