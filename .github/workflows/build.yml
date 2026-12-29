@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
 
+# Две сборки одновременно не должны получить один номер
+concurrency:
+  group: deltrash-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,20 +19,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # нужны теги для номера версии
 
       - name: Unpack project ZIP into repository
         shell: bash
         run: |
-          if [ -f DELTrash-fdroid.zip ]; then
-            unzip -o -q DELTrash-fdroid.zip -x '.github/*'
-            rm DELTrash-fdroid.zip
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f DELTrash-app.zip ]; then
+            unzip -o -q DELTrash-app.zip -x '.github/*'
+            rm DELTrash-app.zip
             git add -A
             git commit -m "Unpack project sources"
             git push
           fi
-          test -f app/build.gradle.kts || { echo "::error::Upload DELTrash-fdroid.zip to the repository root"; exit 1; }
+          test -f app/build.gradle.kts || { echo "::error::Upload DELTrash-app.zip to the repository root"; exit 1; }
+
+      - name: Set version 2.x
+        shell: bash
+        run: |
+          # Первая сборка 2.0, дальше номер последнего тега v2.N плюс один
+          LAST=$(git tag -l 'v2.*' | sed -n 's/^v2\.\([0-9]\+\)$/\1/p' | sort -n | tail -n 1)
+          if [ -z "$LAST" ]; then N=0; else N=$((LAST + 1)); fi
+          NAME="2.$N"
+          CODE=$((2000 + N))
+          sed -i -E "s/(versionCode *= *)[0-9]+/\1$CODE/; s/(versionName *= *)\"[^\"]*\"/\1\"$NAME\"/" app/build.gradle.kts
+          grep -q "versionCode = $CODE" app/build.gradle.kts
+          grep -q "versionName = \"$NAME\"" app/build.gradle.kts
+          echo "VERSION=$NAME" >> "$GITHUB_ENV"
+          echo "Building DELTrash v$NAME ($CODE)"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -69,10 +90,24 @@ jobs:
       - name: Build signed Release APK
         run: gradle assembleRelease --stacktrace
 
+      - name: Rename APK
+        run: mv app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/DELTrash-v$VERSION.apk"
+
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: DELTrash-release
+          name: DELTrash-v${{ env.VERSION }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Номер расходуется только после успешной сборки
+      - name: Save version
+        shell: bash
+        run: |
+          git add app/build.gradle.kts
+          git commit -m "Release v$VERSION"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+          git pull --rebase
+          git push
