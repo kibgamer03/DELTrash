@@ -281,6 +281,19 @@ class MainActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         var showSystem by rememberSaveable { mutableStateOf(true) }
         var opened by remember { mutableStateOf<App?>(null) }
+        // Избранное лежит рядом с остальными настройками и переживает перезапуск.
+        val favoritesState = remember {
+            mutableStateOf(getPreferences(MODE_PRIVATE).getStringSet("favorites", null).orEmpty().toSet())
+        }
+        var onlyFavorites by rememberSaveable { mutableStateOf(false) }
+        fun toggleFavorite(pkg: String) {
+            val old = favoritesState.value
+            val new = if (pkg in old) old - pkg else old + pkg
+            favoritesState.value = new
+            getPreferences(MODE_PRIVATE).edit().putStringSet("favorites", new).apply()
+            // Скрытое фильтром приложение не должно оставаться выбранным.
+            if (onlyFavorites && pkg !in new) picked = picked - pkg
+        }
         val onOpenApp: (App) -> Unit = remember { { app -> opened = app } }
         var loading by remember { mutableStateOf(true) }
         // Плашки появляются только после того, как база и Shizuku успели ответить: без мигания на старте.
@@ -336,12 +349,13 @@ class MainActivity : ComponentActivity() {
                 picked.isNotEmpty() -> picked = emptySet()
                 query.isNotEmpty() -> query = ""
                 removedView -> { removedView = false; removedFilter = false }
+                onlyFavorites -> onlyFavorites = false
             }
         }
         // Пока идёт жест, страница слегка отъезжает за пальцем. На главном экране анимацию даёт система.
         PredictiveBackHandler(
             enabled = opened != null || confirm || report.isNotEmpty() ||
-                tab != 0 || hasPicked || query.isNotEmpty() || removedView
+                tab != 0 || hasPicked || query.isNotEmpty() || removedView || onlyFavorites
         ) { events ->
             fun settle() = scope.launch {
                 animate(backProgress.floatValue, 0f, animationSpec = tween(220)) { value, _ -> backProgress.floatValue = value }
@@ -464,6 +478,7 @@ class MainActivity : ComponentActivity() {
                                 removedFilter = true
                                 removedView = true
                                 showSystem = true
+                                onlyFavorites = false
                                 query = pkg
                                 picked = setOf(pkg)
                                 settingsPage = "home"
@@ -502,17 +517,23 @@ class MainActivity : ComponentActivity() {
                                     removed = viewRemoved,
                                     system = showSystem,
                                     onRemoved = { removedView = !removedView; removedFilter = removedView; picked = emptySet() },
-                                    onSystem = { showSystem = !showSystem; picked = emptySet() }
+                                    onSystem = { showSystem = !showSystem; picked = emptySet() },
+                                    favorites = onlyFavorites,
+                                    onFavorites = { onlyFavorites = !onlyFavorites; picked = emptySet() }
                                 )
                             }
 
                             val normalizedQuery = query.trim().lowercase()
+                            // Набор читается только при включённом фильтре, чтобы звёздочка не перерисовывала список.
+                            val favoriteFilter = if (current == 0 && onlyFavorites) favoritesState.value else null
                             val shown = remember(
+                                favoriteFilter,
                                 apps, current, recommendedPackages, viewRemoved, showSystem, normalizedQuery
                             ) {
                                 apps.filter { app ->
                                     if (current == 1) app.pkg in recommendedPackages
                                     else app.removed == viewRemoved && (showSystem || !app.system) &&
+                                        (favoriteFilter == null || app.pkg in favoriteFilter) &&
                                         (normalizedQuery.isEmpty() ||
                                             app.normalizedName.contains(normalizedQuery) ||
                                             app.normalizedPackage.contains(normalizedQuery))
@@ -533,6 +554,7 @@ class MainActivity : ComponentActivity() {
                                             app = app,
                                             shape = groupedShape(index, shown.size),
                                             selectedPackages = pickedState,
+                                            favoritePackages = favoritesState,
                                             safe = viewRemoved || isSafe(app, recommendedPackages),
                                             recommendedTab = current == 1,
                                             databaseUnavailable = db == null,
@@ -583,7 +605,9 @@ class MainActivity : ComponentActivity() {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW,
                             Uri.parse("https://www.google.com/search?q=" + app.pkg))) }
                     },
-                    icon = { AppIcon(app.pkg, 72) }
+                    icon = { AppIcon(app.pkg, 72) },
+                    favorite = app.pkg in favoritesState.value,
+                    onFavorite = { toggleFavorite(app.pkg) }
                 )
             }
         }
@@ -796,5 +820,8 @@ val uiStrings = listOf(
     "Cannot be restored",
     "Failed",
     "All done",
+    "Favorites",
+    "Add to favorites",
+    "Remove from favorites",
     "Finished with errors"
 ) + extraBloat.map { it.en }.distinct()

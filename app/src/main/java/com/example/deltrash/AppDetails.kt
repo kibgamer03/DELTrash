@@ -27,7 +27,9 @@ fun AppDetails(
     recommended: Boolean,
     translate: suspend (String, String) -> String?,
     onSearch: () -> Unit,
-    icon: @Composable () -> Unit
+    icon: @Composable () -> Unit,
+    favorite: Boolean,
+    onFavorite: () -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
@@ -80,6 +82,12 @@ fun AppDetails(
         if (failed) TextButton({ attempt++ }) {
             Text(L("Перевод не удался, показан английский.", "Translation failed, showing English.", "Tarjima qilinmadi, inglizcha ko‘rsatildi.") +
                 " " + L("Повторить", "Retry", "Qayta urinish"))
+        }
+        OutlinedButton(onFavorite, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Icon(Icons.Default.Star, null)
+            Spacer(Modifier.width(8.dp))
+            Text(if (favorite) L("Убрать из избранного", "Remove from favorites", "Sevimlilardan olib tashlash")
+                else L("В избранное", "Add to favorites", "Sevimlilarga qo‘shish"))
         }
         FilledTonalButton(onSearch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Default.Search, null)

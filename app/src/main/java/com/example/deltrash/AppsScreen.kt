@@ -90,13 +90,14 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit) {
+fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit, favorites: Boolean, onFavorites: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         CheckChip(removed, L("Удалённые", "Removed", "O‘chirilgan"), onRemoved)
         CheckChip(system, L("Системные", "System", "Tizim"), onSystem)
+        CheckChip(favorites, L("Избранные", "Favorites", "Sevimlilar"), onFavorites)
     }
 }
 
@@ -160,6 +161,7 @@ fun AppRow(
     app: App,
     shape: Shape,
     selectedPackages: State<Set<String>>,
+    favoritePackages: State<Set<String>>,
     safe: Boolean,
     recommendedTab: Boolean,
     databaseUnavailable: Boolean,
@@ -170,6 +172,9 @@ fun AppRow(
 ) {
     val selected by remember(app.pkg, selectedPackages) {
         derivedStateOf { app.pkg in selectedPackages.value }
+    }
+    val favorite by remember(app.pkg, favoritePackages) {
+        derivedStateOf { app.pkg in favoritePackages.value }
     }
     val background = animateColorAsState(
         if (selected) MaterialTheme.colorScheme.secondaryContainer
@@ -185,7 +190,12 @@ fun AppRow(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = icon,
         headlineContent = {
-            Text(app.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(app.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (favorite) Icon(Icons.Default.Star, L("Избранные", "Favorites", "Sevimlilar"),
+                    Modifier.padding(start = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.primary)
+            }
         },
         supportingContent = {
             Text(app.pkg, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
