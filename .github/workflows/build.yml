@@ -19,10 +19,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unpack project ZIP
+        id: zip
         shell: bash
         run: |
           shopt -s nullglob nocaseglob
           zips=(*.zip)
+
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "::notice::No project ZIP, build skipped"
+            exit 0
+          fi
 
           if [ ${#zips[@]} -ne 1 ]; then
             echo "::error::Expected exactly one project ZIP"
@@ -41,19 +47,23 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$(dirname "$settings")" >> "$GITHUB_ENV"
+          echo "found=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
+        if: steps.zip.outputs.found == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
+        if: steps.zip.outputs.found == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
 
       - name: Prepare release signing key
+        if: steps.zip.outputs.found == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.DELTRASH_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.DELTRASH_STORE_PASSWORD }}
@@ -80,12 +90,14 @@ jobs:
           echo "DELTRASH_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build signed Release APK
+        if: steps.zip.outputs.found == 'true'
         run: gradle -p "$PROJECT_DIR" assembleRelease --stacktrace
 
       - name: Upload Release APK
+        if: steps.zip.outputs.found == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DELTrash-v1.10-release
+          name: DELTrash-v1.11-release
           path: unpacked/**/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
