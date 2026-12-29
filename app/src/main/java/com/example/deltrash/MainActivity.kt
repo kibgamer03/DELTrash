@@ -74,7 +74,9 @@ data class App(
     val removed: Boolean,
     val system: Boolean,
     val normalizedName: String = name.lowercase(),
-    val normalizedPackage: String = pkg.lowercase()
+    val normalizedPackage: String = pkg.lowercase(),
+    val size: Long = 0,
+    val installed: Long = 0
 )
 
 val tips get() = mapOf(
@@ -241,14 +243,21 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private fun load(): List<App> =
-        packageManager.getInstalledApplications(PackageManager.MATCH_UNINSTALLED_PACKAGES)
+    private fun load(): List<App> {
+        // Даты установки одним запросом, а не по запросу на каждое приложение.
+        val dates = runCatching {
+            packageManager.getInstalledPackages(PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                .associate { it.packageName to it.firstInstallTime }
+        }.getOrDefault(emptyMap())
+        return packageManager.getInstalledApplications(PackageManager.MATCH_UNINSTALLED_PACKAGES)
             .filter { it.packageName != packageName && it.packageName != "moe.shizuku.privileged.api" }
             .map { App(it.packageName, it.loadLabel(packageManager).toString(),
                 it.flags and ApplicationInfo.FLAG_INSTALLED == 0,
-                it.flags and ApplicationInfo.FLAG_SYSTEM != 0) }
+                it.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                size = apkSize(it), installed = dates[it.packageName] ?: 0) }
             .filter { it.system || !it.removed }
             .sortedBy { it.normalizedName }
+    }
 
     // Один запрос к PackageManager вместо IPC при каждой перерисовке заголовка.
     private val appVersion: String by lazy {
@@ -280,6 +289,7 @@ class MainActivity : ComponentActivity() {
         var pickedBefore by remember { mutableStateOf<Set<String>?>(null) }
         fun cancelConfirm() {
             confirm = false
+            sheetRestore = null
             pickedBefore?.let { picked = it }
             pickedBefore = null
         }
@@ -293,6 +303,9 @@ class MainActivity : ComponentActivity() {
             mutableStateOf(getPreferences(MODE_PRIVATE).getStringSet("favorites", null).orEmpty().toSet())
         }
         var onlyFavorites by rememberSaveable { mutableStateOf(false) }
+        var sort by rememberSaveable { mutableIntStateOf(0) }
+        // Действие из карточки: true — восстановить, false — удалить, null — по фильтру списка.
+        var sheetRestore by remember { mutableStateOf<Boolean?>(null) }
         fun toggleFavorite(pkg: String) {
             val old = favoritesState.value
             val new = if (pkg in old) old - pkg else old + pkg
@@ -380,10 +393,9 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        fun run() = scope.launch {
+        fun run(restore: Boolean) = scope.launch {
             val s = service ?: return@launch
             busy = true
-            val restore = removedView
             val targets = apps.filter { it.pkg in picked && (restore || isSafe(it)) }.map { it.pkg }
             report = withContext(Dispatchers.IO) {
                 targets.joinToString("\n") { pkg ->
@@ -480,15 +492,9 @@ class MainActivity : ComponentActivity() {
                             onPalette = ::savePalette,
                             history = history,
                             removedPackages = remember(apps) { apps.filter { it.removed }.mapTo(HashSet()) { it.pkg } },
-                            onRestore = { pkg ->
-                                selectTab(0)
-                                removedFilter = true
-                                removedView = true
-                                showSystem = true
-                                onlyFavorites = false
-                                query = pkg
-                                picked = setOf(pkg)
-                                settingsPage = "home"
+                            onOpenHistory = { item ->
+                                if (!loading) opened = apps.firstOrNull { it.pkg == item.pkg }
+                                    ?: App(item.pkg, item.name, removed = true, system = item.system)
                             },
                             icon = { AppIcon(it, 40) },
                             onImport = { items ->
@@ -531,7 +537,9 @@ class MainActivity : ComponentActivity() {
                                     onRemoved = { removedView = !removedView; removedFilter = removedView; picked = emptySet() },
                                     onSystem = { showSystem = !showSystem; picked = emptySet() },
                                     favorites = onlyFavorites,
-                                    onFavorites = { onlyFavorites = !onlyFavorites; picked = emptySet() }
+                                    onFavorites = { onlyFavorites = !onlyFavorites; picked = emptySet() },
+                                    sort = sort,
+                                    onSort = { sort = it; appsListState.requestScrollToItem(0) }
                                 )
                             }
 
@@ -539,16 +547,22 @@ class MainActivity : ComponentActivity() {
                             // Набор читается только при включённом фильтре, чтобы звёздочка не перерисовывала список.
                             val favoriteFilter = if (current == 0 && onlyFavorites) favoritesState.value else null
                             val shown = remember(
-                                favoriteFilter,
+                                favoriteFilter, sort,
                                 apps, current, recommendedPackages, viewRemoved, showSystem, normalizedQuery
                             ) {
-                                apps.filter { app ->
+                                val filtered = apps.filter { app ->
                                     if (current == 1) app.pkg in recommendedPackages
                                     else app.removed == viewRemoved && (showSystem || !app.system) &&
                                         (favoriteFilter == null || app.pkg in favoriteFilter) &&
                                         (normalizedQuery.isEmpty() ||
                                             app.normalizedName.contains(normalizedQuery) ||
                                             app.normalizedPackage.contains(normalizedQuery))
+                                }
+                                // Список уже отсортирован по названию.
+                                when {
+                                    current != 0 || sort == 0 -> filtered
+                                    sort == 1 -> filtered.sortedByDescending { it.size }
+                                    else -> filtered.sortedByDescending { it.installed }
                                 }
                             }
                             StatusLine(loading || busy, shown.size, pickedState)
@@ -621,9 +635,18 @@ class MainActivity : ComponentActivity() {
                     favorite = app.pkg in favoritesState.value,
                     onFavorite = { toggleFavorite(app.pkg) },
                     // Тот же диалог подтверждения и тот же run(), что и у массового удаления.
-                    canDelete = !app.removed && !removedView && isSafe(app),
+                    canDelete = !app.removed && isSafe(app),
+                    canRestore = app.removed && app.system && apps.any { it.pkg == app.pkg },
                     ready = service != null && !busy,
+                    onRestore = {
+                        pickedBefore = picked
+                        picked = setOf(app.pkg)
+                        sheetRestore = true
+                        opened = null
+                        confirm = true
+                    },
                     onDelete = {
+                        sheetRestore = false
                         pickedBefore = picked
                         picked = setOf(app.pkg)
                         opened = null
@@ -634,16 +657,18 @@ class MainActivity : ComponentActivity() {
         }
         if (confirm) {
             // Тот же отбор, что и в run(): показываем ровно то, что будет обработано.
-            val list = apps.filter { it.pkg in picked && (removedView || isSafe(it)) }
+            val restoring = sheetRestore ?: removedView
+            val list = apps.filter { it.pkg in picked && (restoring || isSafe(it)) }
             ConfirmDialog(
                 apps = list,
-                restore = removedView,
+                restore = restoring,
                 onConfirm = {
                     confirm = false
                     pickedBefore = null
                     chosen = list
-                    chosenRestore = removedView
-                    run()
+                    chosenRestore = restoring
+                    sheetRestore = null
+                    run(restoring)
                 },
                 onDismiss = { cancelConfirm() },
                 icon = { AppIcon(it, 36) }
@@ -848,5 +873,7 @@ val uiStrings = listOf(
     "Delete app", "Start Shizuku to delete apps.", "Export", "Import", "Import history?", "New entries", "Duplicates skipped",
     "Only the newest 200 entries are kept.", "History saved", "Could not save the file", "Could not read the file",
     "This is not a DELTrash history file", "History imported",
+    "Cannot restore", "Restore app", "Nothing found", "By name", "By size", "By install date", "Sort", "Unavailable",
+    "APK size", "Installed on", "Install source", "Type", "User app", "System app", "Status", "Installed",
     "Finished with errors"
 ) + extraBloat.map { it.en }.distinct()

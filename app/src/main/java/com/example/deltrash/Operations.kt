@@ -2,6 +2,7 @@
 
 package com.example.deltrash
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -133,13 +135,35 @@ fun ResultSheet(results: List<OpResult>, restore: Boolean, onDismiss: () -> Unit
 fun HistoryPage(
     history: List<HistoryItem>,
     removedPackages: Set<String>,
-    onRestore: (String) -> Unit,
+    onOpen: (HistoryItem) -> Unit,
     icon: @Composable (String) -> Unit,
     onImport: suspend (List<HistoryItem>) -> Boolean
 ) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(history, query) {
+        val q = query.trim()
+        if (q.isEmpty()) history
+        else history.filter { it.name.contains(q, ignoreCase = true) || it.pkg.contains(q, ignoreCase = true) }
+    }
     Column(Modifier.fillMaxSize()) {
+        FilledTonalIconButton(
+            onClick = { searching = !searching; if (!searching) query = "" },
+            modifier = Modifier.align(Alignment.End)
+        ) {
+            Icon(if (searching) Icons.Default.Close else Icons.Default.Search, L("Поиск", "Search", "Qidirish"))
+        }
+        AnimatedVisibility(searching) { SearchField(query) { query = it } }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (shown.isEmpty()) Text(
+                if (history.isEmpty()) L("История пока пуста", "No history yet", "Tarix hozircha bo‘sh")
+                else L("Ничего не найдено", "Nothing found", "Hech narsa topilmadi"),
+                Modifier.align(Alignment.TopCenter).padding(top = 48.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            else HistoryList(shown, removedPackages, onOpen, icon)
+        }
         HistoryTransfer(history, onImport)
-        HistoryList(history, removedPackages, onRestore, icon)
     }
 }
 
@@ -147,35 +171,24 @@ fun HistoryPage(
 private fun HistoryList(
     history: List<HistoryItem>,
     removedPackages: Set<String>,
-    onRestore: (String) -> Unit,
+    onOpen: (HistoryItem) -> Unit,
     icon: @Composable (String) -> Unit
 ) {
-    if (history.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Text(L("История пока пуста", "No history yet", "Tarix hozircha bo‘sh"), Modifier.padding(top = 48.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        return
-    }
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
     LazyColumn(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(GroupGap),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
+        contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp)
     ) {
         itemsIndexed(history) { index, item ->
-            val canRestore = !item.restored && item.pkg in removedPackages
             val action = if (item.restored) L("Восстановлено", "Restored", "Tiklandi") else L("Удалено", "Removed", "O‘chirildi")
-            val hint = when {
-                canRestore -> L("Нажмите, чтобы восстановить", "Tap to restore", "Tiklash uchun bosing")
-                !item.restored && !item.system -> L("Нельзя восстановить", "Cannot be restored", "Tiklab bo‘lmaydi")
-                else -> null
-            }
+            val hint = if (!item.restored && !item.system && item.pkg !in removedPackages)
+                "\n" + L("Нельзя восстановить", "Cannot be restored", "Tiklab bo‘lmaydi") else ""
             PackageRow(
                 index, history.size, item.name,
-                action + " · " + format.format(Date(item.time)) + if (hint != null) "\n$hint" else "",
+                action + " · " + format.format(Date(item.time)) + hint,
                 { icon(item.pkg) },
-                onClick = if (canRestore) ({ onRestore(item.pkg) }) else null
+                onClick = { onOpen(item) }
             )
         }
     }

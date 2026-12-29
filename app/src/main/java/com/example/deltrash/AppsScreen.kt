@@ -90,7 +90,7 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit, favorites: Boolean, onFavorites: () -> Unit) {
+fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit, favorites: Boolean, onFavorites: () -> Unit, sort: Int, onSort: (Int) -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -98,6 +98,7 @@ fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem
         CheckChip(removed, L("Удалённые", "Removed", "O‘chirilgan"), onRemoved)
         CheckChip(system, L("Системные", "System", "Tizim"), onSystem)
         CheckChip(favorites, L("Избранные", "Favorites", "Sevimlilar"), onFavorites)
+        SortChip(sort, onSort)
     }
 }
 
@@ -252,6 +253,25 @@ fun ActionBar(
                 (if (restore) L("Восстановить", "Restore", "Tiklash")
                 else L("Удалить", "Delete", "O‘chirish")) + " (${lastCount[0]})"
             )
+        }
+    }
+}
+
+@Composable
+private fun SortChip(sort: Int, onSort: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val names = listOf(
+        L("По названию", "By name", "Nomi bo‘yicha"),
+        L("По размеру", "By size", "Hajmi bo‘yicha"),
+        L("По дате установки", "By install date", "O‘rnatilgan sana bo‘yicha")
+    )
+    Box {
+        AssistChip(onClick = { open = true }, shape = CircleShape,
+            label = { Text(L("Сортировка", "Sort", "Saralash") + ": " + names[sort]) })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            names.forEachIndexed { i, name ->
+                DropdownMenuItem(text = { Text(name) }, onClick = { open = false; onSort(i) })
+            }
         }
     }
 }

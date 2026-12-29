@@ -62,11 +62,14 @@ fun HistoryTransfer(history: List<HistoryItem>, onImport: suspend (List<HistoryI
     }
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton({ export.launch("deltrash-history.json") }, Modifier.weight(1f), enabled = history.isNotEmpty()) {
+        FilledTonalButton({
+            if (history.isEmpty()) toast(L("История пока пуста", "No history yet", "Tarix hozircha bo‘sh"))
+            else export.launch("deltrash-history.json")
+        }, Modifier.weight(1f)) {
             Text(L("Экспорт", "Export", "Eksport"))
         }
         // Не все файловые менеджеры правильно помечают тип JSON, поэтому принимаем любой и проверяем содержимое.
-        OutlinedButton({ open.launch(arrayOf("*/*")) }, Modifier.weight(1f)) {
+        FilledTonalButton({ open.launch(arrayOf("*/*")) }, Modifier.weight(1f)) {
             Text(L("Импорт", "Import", "Import"))
         }
     }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,7 +42,9 @@ fun AppDetails(
     onFavorite: () -> Unit,
     canDelete: Boolean,
     ready: Boolean,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    canRestore: Boolean,
+    onRestore: () -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
@@ -95,11 +98,22 @@ fun AppDetails(
             Text(L("Перевод не удался, показан английский.", "Translation failed, showing English.", "Tarjima qilinmadi, inglizcha ko‘rsatildi.") +
                 " " + L("Повторить", "Retry", "Qayta urinish"))
         }
+        AppInfoBlock(app)
         FavoriteButton(favorite, onFavorite)
         FilledTonalButton(onSearch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Default.Search, null)
             Spacer(Modifier.width(8.dp))
             Text(L("Найти в интернете", "Search the web", "Internetdan qidirish"))
+        }
+        if (app.removed) {
+            Button(onRestore, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = canRestore && ready) {
+                Icon(Icons.Default.Refresh, null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (canRestore) L("Восстановить приложение", "Restore app", "Ilovani tiklash")
+                    else L("Невозможно восстановить", "Cannot restore", "Tiklab bo‘lmaydi"))
+            }
+            if (canRestore && !ready) Text(L("Запустите Shizuku (см. «Помощь»)", "Start Shizuku (see Help)", "Shizuku’ni ishga tushiring («Yordam»)"),
+                style = MaterialTheme.typography.bodySmall)
         }
         if (canDelete) {
             Button(

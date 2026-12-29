@@ -39,7 +39,7 @@ fun SettingsScreen(
     onPalette: (Boolean, Int) -> Unit,
     history: List<HistoryItem>,
     removedPackages: Set<String>,
-    onRestore: (String) -> Unit,
+    onOpenHistory: (HistoryItem) -> Unit,
     icon: @Composable (String) -> Unit,
     onImport: suspend (List<HistoryItem>) -> Boolean
 ) {
@@ -54,7 +54,7 @@ fun SettingsScreen(
     ) { current ->
         pages.SaveableStateProvider(current) {
             // История длинная, поэтому у неё свой ленивый список.
-            if (current == "history") HistoryPage(history, removedPackages, onRestore, icon, onImport)
+            if (current == "history") HistoryPage(history, removedPackages, onOpenHistory, icon, onImport)
             else Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(GroupGap)
