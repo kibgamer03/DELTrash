@@ -40,7 +40,8 @@ fun SettingsScreen(
     history: List<HistoryItem>,
     removedPackages: Set<String>,
     onRestore: (String) -> Unit,
-    icon: @Composable (String) -> Unit
+    icon: @Composable (String) -> Unit,
+    onImport: suspend (List<HistoryItem>) -> Boolean
 ) {
     var expandedFaq by rememberSaveable { mutableIntStateOf(-1) }
     // У каждой страницы своя прокрутка: переход не дёргает высоту и положение содержимого.
@@ -53,7 +54,7 @@ fun SettingsScreen(
     ) { current ->
         pages.SaveableStateProvider(current) {
             // История длинная, поэтому у неё свой ленивый список.
-            if (current == "history") HistoryPage(history, removedPackages, onRestore, icon)
+            if (current == "history") HistoryPage(history, removedPackages, onRestore, icon, onImport)
             else Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(GroupGap)

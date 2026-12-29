@@ -276,6 +276,13 @@ class MainActivity : ComponentActivity() {
         var removedFilter by rememberSaveable { mutableStateOf(false) }
         var removedView by remember { mutableStateOf(removedFilter && tab == 0) }
         var confirm by remember { mutableStateOf(false) }
+        // Выбор до удаления из карточки: при отмене возвращаем его.
+        var pickedBefore by remember { mutableStateOf<Set<String>?>(null) }
+        fun cancelConfirm() {
+            confirm = false
+            pickedBefore?.let { picked = it }
+            pickedBefore = null
+        }
         var busy by remember { mutableStateOf(false) }
         var report by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -342,7 +349,7 @@ class MainActivity : ComponentActivity() {
         fun goBack() {
             when {
                 opened != null -> opened = null
-                confirm -> confirm = false
+                confirm -> cancelConfirm()
                 report.isNotEmpty() -> report = ""
                 tab == 3 && settingsPage != "home" -> settingsPage = "home"
                 tab != 0 -> selectTab(0)
@@ -483,7 +490,12 @@ class MainActivity : ComponentActivity() {
                                 picked = setOf(pkg)
                                 settingsPage = "home"
                             },
-                            icon = { AppIcon(it, 40) }
+                            icon = { AppIcon(it, 40) },
+                            onImport = { items ->
+                                val merged = withContext(Dispatchers.IO) { mergeHistory(historyFile, items) }
+                                if (merged != null) history = merged
+                                merged != null
+                            }
                         )
                         else -> Column(Modifier.fillMaxSize()) {
                             // Уходящая вкладка сохраняет свой фильтр, пока гаснет.
@@ -607,7 +619,16 @@ class MainActivity : ComponentActivity() {
                     },
                     icon = { AppIcon(app.pkg, 72) },
                     favorite = app.pkg in favoritesState.value,
-                    onFavorite = { toggleFavorite(app.pkg) }
+                    onFavorite = { toggleFavorite(app.pkg) },
+                    // Тот же диалог подтверждения и тот же run(), что и у массового удаления.
+                    canDelete = !app.removed && !removedView && isSafe(app),
+                    ready = service != null && !busy,
+                    onDelete = {
+                        pickedBefore = picked
+                        picked = setOf(app.pkg)
+                        opened = null
+                        confirm = true
+                    }
                 )
             }
         }
@@ -619,11 +640,12 @@ class MainActivity : ComponentActivity() {
                 restore = removedView,
                 onConfirm = {
                     confirm = false
+                    pickedBefore = null
                     chosen = list
                     chosenRestore = removedView
                     run()
                 },
-                onDismiss = { confirm = false },
+                onDismiss = { cancelConfirm() },
                 icon = { AppIcon(it, 36) }
             )
         }
@@ -823,5 +845,8 @@ val uiStrings = listOf(
     "Favorites",
     "Add to favorites",
     "Remove from favorites",
+    "Delete app", "Start Shizuku to delete apps.", "Export", "Import", "Import history?", "New entries", "Duplicates skipped",
+    "Only the newest 200 entries are kept.", "History saved", "Could not save the file", "Could not read the file",
+    "This is not a DELTrash history file", "History imported",
     "Finished with errors"
 ) + extraBloat.map { it.en }.distinct()

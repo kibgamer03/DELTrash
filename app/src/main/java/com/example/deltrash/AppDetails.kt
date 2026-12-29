@@ -1,6 +1,13 @@
 package com.example.deltrash
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,7 +38,10 @@ fun AppDetails(
     onSearch: () -> Unit,
     icon: @Composable () -> Unit,
     favorite: Boolean,
-    onFavorite: () -> Unit
+    onFavorite: () -> Unit,
+    canDelete: Boolean,
+    ready: Boolean,
+    onDelete: () -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
@@ -84,16 +95,55 @@ fun AppDetails(
             Text(L("Перевод не удался, показан английский.", "Translation failed, showing English.", "Tarjima qilinmadi, inglizcha ko‘rsatildi.") +
                 " " + L("Повторить", "Retry", "Qayta urinish"))
         }
-        OutlinedButton(onFavorite, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Icon(Icons.Default.Star, null)
-            Spacer(Modifier.width(8.dp))
-            Text(if (favorite) L("Убрать из избранного", "Remove from favorites", "Sevimlilardan olib tashlash")
-                else L("В избранное", "Add to favorites", "Sevimlilarga qo‘shish"))
-        }
+        FavoriteButton(favorite, onFavorite)
         FilledTonalButton(onSearch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Default.Search, null)
             Spacer(Modifier.width(8.dp))
             Text(L("Найти в интернете", "Search the web", "Internetdan qidirish"))
+        }
+        if (canDelete) {
+            Button(
+                onDelete, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = ready,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                )
+            ) {
+                Icon(Icons.Default.Delete, null)
+                Spacer(Modifier.width(8.dp))
+                Text(L("Удалить приложение", "Delete app", "Ilovani o‘chirish"))
+            }
+            if (!ready) Text(L("Для удаления запустите Shizuku.", "Start Shizuku to delete apps.", "O‘chirish uchun Shizuku’ni ishga tushiring."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** В избранном фон и надпись меняются цветами. */
+@Composable
+private fun FavoriteButton(favorite: Boolean, onClick: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    val container by animateColorAsState(if (favorite) accent else surface, tween(260), label = "favorite-container")
+    val content by animateColorAsState(if (favorite) surface else accent, tween(260), label = "favorite-content")
+    val source = remember { MutableInteractionSource() }
+    Button(
+        onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).pressScale(source),
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        border = BorderStroke(1.dp, accent),
+        interactionSource = source
+    ) {
+        AnimatedContent(
+            targetState = favorite,
+            transitionSpec = { fadeIn(tween(200, delayMillis = 60)) togetherWith fadeOut(tween(80)) },
+            label = "favorite-text"
+        ) { added ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Star, null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (added) L("Убрать из избранного", "Remove from favorites", "Sevimlilardan olib tashlash")
+                    else L("В избранное", "Add to favorites", "Sevimlilarga qo‘shish"))
+            }
         }
     }
 }

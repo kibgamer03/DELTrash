@@ -25,28 +25,61 @@ fun parseResults(report: String, chosen: List<App>, after: List<App>, restore: B
     }
 }
 
-private const val HistoryLimit = 200
+const val HistoryLimit = 200
 
-fun readHistory(file: File): List<HistoryItem> = runCatching {
-    val array = JSONArray(file.readText())
+private val PackageName = Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*")
+
+/** null, если это не история DELTrash: ни одна сомнительная запись не принимается. */
+fun parseHistory(text: String): List<HistoryItem>? = runCatching {
+    val array = JSONArray(text)
     (0 until array.length()).map {
         val o = array.getJSONObject(it)
-        HistoryItem(o.getString("pkg"), o.getString("name"), o.getBoolean("restored"), o.getBoolean("system"), o.getLong("time"))
+        val item = HistoryItem(o.getString("pkg"), o.getString("name"), o.getBoolean("restored"), o.getBoolean("system"), o.getLong("time"))
+        require(PackageName.matches(item.pkg) && item.time > 0)
+        item
     }
-}.getOrDefault(emptyList())
+}.getOrNull()
+
+fun readHistory(file: File): List<HistoryItem> = runCatching { parseHistory(file.readText()) }.getOrNull().orEmpty()
+
+private val HistoryItem.key get() = Triple(pkg, restored, time)
+
+/** Только записи, которых ещё нет в истории. */
+fun newEntries(current: List<HistoryItem>, incoming: List<HistoryItem>): List<HistoryItem> {
+    val known = current.mapTo(HashSet()) { it.key }
+    return incoming.filter { known.add(it.key) }
+}
+
+fun historyJson(items: List<HistoryItem>): String {
+    val array = JSONArray()
+    items.forEach {
+        array.put(JSONObject().put("pkg", it.pkg).put("name", it.name).put("restored", it.restored)
+            .put("system", it.system).put("time", it.time))
+    }
+    return array.toString()
+}
+
+// Повреждённый файл сначала откладываем в сторону, чтобы запись его не уничтожила.
+private fun writeHistory(file: File, items: List<HistoryItem>): Boolean = runCatching {
+    if (file.exists() && parseHistory(file.readText()) == null)
+        file.copyTo(File(file.path + ".bad-" + System.currentTimeMillis()))
+    val temp = File(file.path + ".tmp")
+    temp.writeText(historyJson(items))
+    check(temp.renameTo(file))
+}.isSuccess
+
+/** Импорт меняет только журнал. null, если сохранить не удалось. */
+@Synchronized
+fun mergeHistory(file: File, incoming: List<HistoryItem>): List<HistoryItem>? {
+    val current = readHistory(file)
+    val all = (current + newEntries(current, incoming)).sortedByDescending { it.time }.take(HistoryLimit)
+    return if (writeHistory(file, all)) all else null
+}
 
 /** Новые записи сверху; файл заменяется целиком, чтобы не остаться обрезанным. */
+@Synchronized
 fun appendHistory(file: File, items: List<HistoryItem>): List<HistoryItem> {
     val all = (items + readHistory(file)).take(HistoryLimit)
-    runCatching {
-        val array = JSONArray()
-        all.forEach {
-            array.put(JSONObject().put("pkg", it.pkg).put("name", it.name).put("restored", it.restored)
-                .put("system", it.system).put("time", it.time))
-        }
-        val temp = File(file.path + ".tmp")
-        temp.writeText(array.toString())
-        check(temp.renameTo(file))
-    }
+    writeHistory(file, all)
     return all
 }

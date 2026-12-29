@@ -134,6 +134,20 @@ fun HistoryPage(
     history: List<HistoryItem>,
     removedPackages: Set<String>,
     onRestore: (String) -> Unit,
+    icon: @Composable (String) -> Unit,
+    onImport: suspend (List<HistoryItem>) -> Boolean
+) {
+    Column(Modifier.fillMaxSize()) {
+        HistoryTransfer(history, onImport)
+        HistoryList(history, removedPackages, onRestore, icon)
+    }
+}
+
+@Composable
+private fun HistoryList(
+    history: List<HistoryItem>,
+    removedPackages: Set<String>,
+    onRestore: (String) -> Unit,
     icon: @Composable (String) -> Unit
 ) {
     if (history.isEmpty()) {
