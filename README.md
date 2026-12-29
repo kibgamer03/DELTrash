@@ -1,24 +1,79 @@
+<div align="center">
+
 # 🗑️ DELTrash
 
-**Take back your phone. No root required.**
+### Take back your phone. No root required.
 
-DELTrash is a lightweight Android debloater that uses [Shizuku](https://github.com/RikkaApps/Shizuku) to remove unwanted system apps for the current user.
+Remove ads and bloatware with [Shizuku](https://github.com/RikkaApps/Shizuku), wrapped in a Material You interface.
+
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Root](https://img.shields.io/badge/Root-not%20required-success)
+
+</div>
+
+---
 
 ## ✨ Features
-- 📱 Browse and search all system apps
-- ⭐ Recommendations for common ads, analytics and Facebook packages
-- ♻️ Restore removed system apps
-- 🛡️ A built-in blocklist protects key system components
-- 🎨 Material You dynamic colors (Android 12+)
-- 📖 Built-in Shizuku setup guide (in Russian)
+
+| | |
+|---|---|
+| 📱 **All your apps** | Search by name or package, filter system and removed apps |
+| ⭐ **Recommendations** | Ads, analytics and bloatware from various manufacturers |
+| ♻️ **Restore** | Bring back removed system apps |
+| 🕘 **History** | See what was removed and when, jump straight to restoring |
+| 📖 **Descriptions** | Powered by the [Universal Android Debloater](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) database |
+| 🛡️ **Protection** | Key system components are blocked from removal |
+| 🌍 **22 languages** | English, Russian, Uzbek and 19 more with automatic translation |
+
+## 🎨 Material You
+
+- Wallpaper colors in four styles, or 12 built-in palettes
+- Light, dark and system themes
+- Themed icon
+- Smooth transitions and predictive back gesture
+
+## 📲 Android support
+
+| Version | What you get |
+|---|---|
+| **8.0 – 10** | Core features and built-in palettes. Shizuku is started from a computer (ADB) |
+| **11** | Shizuku can be started on the phone itself via Wireless debugging |
+| **12** | + wallpaper colors |
+| **13** | + themed icon |
+| **14 and newer** | + back gesture animation that follows your finger |
+
+Some features may depend on the manufacturer's Android skin.
 
 ## 🚀 Getting started
-1. Install and start Shizuku (wireless debugging requires Android 11+).
-2. Install DELTrash and grant Shizuku access.
-3. Select apps and tap delete.
 
-## 🔧 Build
-Run the **Build APK** workflow in GitHub Actions, then download the `DELTrash-apk` artifact.
+1. Install **Shizuku** and start it.
+2. Install **DELTrash** and grant it Shizuku access.
+3. Select apps and tap **Delete**.
+
+> Shizuku needs to be started again after every reboot.
+
+<details>
+<summary><b>How to start Shizuku over Wi‑Fi (Android 11+)</b></summary>
+
+1. Go to Settings → About phone and tap the build number 7 times.
+2. In Developer options, enable **USB debugging** and **Wireless debugging**. On Xiaomi, also enable **USB debugging (Security settings)**.
+3. In Shizuku, tap **Pairing** and enter the code from the Wireless debugging screen.
+4. Tap **Start**.
+
+</details>
 
 ## ⚠️ Disclaimer
-Removing system apps can break device features, and their data is lost. The blocklist is not exhaustive. Use at your own risk.
+
+- Apps are removed for the current user only. **Their data is lost.**
+- Only **system** apps can be restored from DELTrash.
+- The protection list is not exhaustive: removing system packages may break your device. Use at your own risk.
+
+## 🔒 Internet and privacy
+
+Internet access is used to download the description database and to translate text. For translation, app descriptions and interface strings are sent to Google Translate or MyMemory.
+
+## 🔧 Build
+
+The APK is built with **GitHub Actions**: open the *Actions* tab, pick the latest successful run and download the artifact. Release signing requires the `DELTRASH_KEYSTORE_BASE64`, `DELTRASH_STORE_PASSWORD`, `DELTRASH_KEY_ALIAS` and `DELTRASH_KEY_PASSWORD` secrets.
