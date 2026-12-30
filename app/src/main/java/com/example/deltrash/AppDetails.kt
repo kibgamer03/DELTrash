@@ -114,6 +114,7 @@ fun AppDetails(
                 " " + L("Повторить", "Retry", "Qayta urinish"))
         }
         AppInfoBlock(app)
+        AiSection(app, entry?.optString("description")?.ifBlank { null })
         FavoriteButton(favorite, onFavorite)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

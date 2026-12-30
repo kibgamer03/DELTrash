@@ -26,6 +26,7 @@ fun settingsTitle(page: String): String? = when (page) {
     "faq" -> "FAQ"
     "history" -> L("История", "History", "Tarix")
     "about" -> L("О DELTrash", "About DELTrash", "DELTrash haqida")
+    "ai" -> "DELTrash AI"
     else -> null
 }
 
@@ -61,6 +62,7 @@ fun SettingsScreen(
             ) {
                 when (current) {
                     "home" -> HomePage(onPageChange)
+                    "ai" -> AiSettingsPage()
                     "language" -> LanguagePage(onLanguage)
                     "appearance" -> AppearancePage(onAppearance, onPalette)
                     "faq" -> FaqPage(expandedFaq) { expandedFaq = if (expandedFaq == it) -1 else it }
@@ -80,6 +82,9 @@ private fun HomePage(open: (String) -> Unit) {
     SettingsEntry(Icons.Default.Face, L("Внешний вид", "Appearance", "Tashqi ko‘rinish"),
         L("Тема и динамические цвета", "Theme and dynamic colors", "Mavzu va dinamik ranglar"),
         groupedShape(1, 2)) { open("appearance") }
+    SettingsEntry(Icons.Default.Build, "DELTrash AI",
+        L("Ключ и модель Gemini", "Gemini key and model", "Gemini kaliti va modeli"),
+        groupedShape(0, 1)) { open("ai") }
     SectionLabel(L("Информация", "Information", "Ma’lumot"))
     SettingsEntry(Icons.Default.DateRange, L("История", "History", "Tarix"),
         L("Что и когда удаляли", "What was removed and when", "Nima va qachon o‘chirilgan"),
