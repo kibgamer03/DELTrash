@@ -517,7 +517,7 @@ class MainActivity : ComponentActivity() {
                                 container = MaterialTheme.colorScheme.secondaryContainer,
                                 action = if (needAccess) L("Дать доступ через Shizuku", "Grant Shizuku access", "Shizuku orqali ruxsat berish")
                                     else L("Запустите Shizuku (см. «Помощь»)", "Start Shizuku (see Help)", "Shizuku’ni ishga tushiring («Yordam»)"),
-                                onAction = { connect() }
+                                onAction = { if (Shizuku.pingBinder()) connect() else selectTab(2) }
                             )
                             Banner(
                                 visible = db == null && dbChecked,
@@ -873,6 +873,8 @@ val uiStrings = listOf(
     "Delete app", "Start Shizuku to delete apps.", "Export", "Import", "Import history?", "New entries", "Duplicates skipped",
     "Only the newest 200 entries are kept.", "History saved", "Could not save the file", "Could not read the file",
     "This is not a DELTrash history file", "History imported",
+    *helpExtra.flatMap { listOf(it.titleEn, it.bodyEn) }.toTypedArray(),
+    "Show more", "Collapse",
     "Cannot restore", "Restore app", "Nothing found", "By name", "By size", "By install date", "Sort", "Unavailable",
     "APK size", "Installed on", "Install source", "Type", "User app", "System app", "Status", "Installed",
     "Finished with errors"

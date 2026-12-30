@@ -22,6 +22,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -46,8 +52,15 @@ fun AppDetails(
     canRestore: Boolean,
     onRestore: () -> Unit
 ) {
+    // Остаток прокрутки не отдаём панели: из-за этого она дёргалась. Тянуть панель можно за верхнюю полоску.
+    val keepSheetStill = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = available
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available
+        }
+    }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        Modifier.fillMaxWidth().nestedScroll(keepSheetStill).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -85,14 +98,25 @@ fun AppDetails(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
-            Text(
-                localDescription
-                    ?: described
-                    ?: if (databaseMissing) L("Загружаю описание… Если текст не появится, проверьте интернет и откройте карточку снова.", "Loading description… If nothing appears, check your connection and reopen.", "Tavsif yuklanmoqda… Chiqmasa, internetni tekshirib, qayta oching.")
-                    else L("В базе нет этого пакета. Поищите его в интернете.", "This package is not in the database. Search the web.", "Bu paket bazada yo‘q. Internetdan qidiring."),
-                Modifier.animateContentSize(tween(220)).padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            val text = localDescription
+                ?: described
+                ?: if (databaseMissing) L("Загружаю описание… Если текст не появится, проверьте интернет и откройте карточку снова.", "Loading description… If nothing appears, check your connection and reopen.", "Tavsif yuklanmoqda… Chiqmasa, internetni tekshirib, qayta oching.")
+                else L("В базе нет этого пакета. Поищите его в интернете.", "This package is not in the database. Search the web.", "Bu paket bazada yo‘q. Internetdan qidiring.")
+            var expanded by remember(app.pkg) { mutableStateOf(false) }
+            var long by remember(app.pkg, text) { mutableStateOf(false) }
+            Column(Modifier.animateContentSize(tween(220)).padding(16.dp)) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = if (expanded) Int.MAX_VALUE else 4,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (!expanded) long = it.hasVisualOverflow }
+                )
+                if (long) TextButton({ expanded = !expanded }, Modifier.align(Alignment.End)) {
+                    Text(if (expanded) L("Свернуть", "Collapse", "Yig‘ish")
+                        else L("Показать полностью", "Show more", "To‘liq ko‘rsatish"))
+                }
+            }
         }
         if (failed) TextButton({ attempt++ }) {
             Text(L("Перевод не удался, показан английский.", "Translation failed, showing English.", "Tarjima qilinmadi, inglizcha ko‘rsatildi.") +

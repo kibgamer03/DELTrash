@@ -12,6 +12,34 @@ import androidx.compose.ui.unit.dp
 
 private val StepLine = Regex("^(\\d+)[.)、．]\\s*(.+)$")
 
+class HelpTopic(
+    val titleRu: String, val titleEn: String, val titleUz: String,
+    val bodyRu: String, val bodyEn: String, val bodyUz: String
+)
+
+val helpExtra = listOf(
+    HelpTopic("Shizuku не подключается", "Shizuku does not connect", "Shizuku ulanmayapti",
+        "Откройте Shizuku и проверьте, что служба запущена. Затем разрешите доступ для DELTrash. После перезагрузки телефона службу нужно запустить снова.",
+        "Open Shizuku and check that the service is running. Then allow access for DELTrash. After a phone reboot, start the service again.",
+        "Shizuku’ni ochib, xizmat ishlayotganini tekshiring. So‘ng DELTrash’ga ruxsat bering. Telefon qayta yoqilgach, xizmatni yana ishga tushiring."),
+    HelpTopic("Что можно удалять", "What is safe to remove", "Nimani o‘chirsa bo‘ladi",
+        "Читайте описание и метку в карточке приложения. Если приложение не проверено, поищите информацию о нём. Удаляйте по одному и проверяйте телефон.",
+        "Read the description and the label on the app card. If an app is unverified, look it up. Remove one at a time and check your phone.",
+        "Ilova kartasidagi tavsif va belgini o‘qing. Ilova tekshirilmagan bo‘lsa, u haqida qidiring. Bittadan o‘chirib, telefonni tekshiring."),
+    HelpTopic("Восстановление", "Restoring apps", "Ilovalarni tiklash",
+        "Удалённое системное приложение можно восстановить из его карточки или из истории. Удалённые пользовательские приложения нужно устанавливать заново.",
+        "A removed system app can be restored from its card or from history. Removed user apps must be installed again.",
+        "O‘chirilgan tizim ilovasini kartasidan yoki tarixdan tiklash mumkin. Foydalanuvchi ilovalarini qayta o‘rnatish kerak."),
+    HelpTopic("Избранное и поиск", "Favorites and search", "Sevimlilar va qidiruv",
+        "Добавляйте приложения в избранное из карточки. Список можно искать по названию или имени пакета и сортировать.",
+        "Add apps to favorites from their card. You can search the list by name or package name and sort it.",
+        "Ilovalarni kartasidan sevimlilarga qo‘shing. Ro‘yxatdan nom yoki paket nomi bo‘yicha qidirish va saralash mumkin."),
+    HelpTopic("История", "History", "Tarix",
+        "Историю можно сохранить в файл и загрузить обратно. Импорт меняет только журнал и ничего не удаляет и не восстанавливает.",
+        "History can be saved to a file and loaded back. Import only changes the log and never removes or restores anything.",
+        "Tarixni faylga saqlab, qayta yuklash mumkin. Import faqat jurnalni o‘zgartiradi, hech narsani o‘chirmaydi va tiklamaydi.")
+)
+
 @Composable
 fun HelpScreen() {
     val text = L("DELTrash удаляет приложения через Shizuku без root.\n\n1. Установите Shizuku.\n2. Настройки → О телефоне → 7 раз нажмите на номер сборки (версию ОС).\n3. «Для разработчиков» → включите «Отладка по USB» и «Отладка по Wi‑Fi» (Android 11+). На Xiaomi также «Отладка по USB (настройки безопасности)».\n4. В Shizuku нажмите «Сопряжение» и введите код из настроек отладки по Wi‑Fi.\n5. Нажмите «Запустить» и разрешите доступ DELTrash. После перезагрузки запустите снова.",
@@ -45,6 +73,19 @@ fun HelpScreen() {
                         Text(match.groupValues[2], Modifier.weight(1f).padding(top = 4.dp),
                             style = MaterialTheme.typography.bodyMedium)
                     }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        helpExtra.forEachIndexed { index, topic ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = groupedShape(index, helpExtra.size),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(L(topic.titleRu, topic.titleEn, topic.titleUz), style = MaterialTheme.typography.titleMedium)
+                    Text(L(topic.bodyRu, topic.bodyEn, topic.bodyUz), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

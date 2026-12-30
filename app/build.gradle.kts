@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.kibgamer03.deltrash"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2003
-        versionName = "2.3"
+        versionCode = 1012
+        versionName = "1.12"
     }
 
     signingConfigs {
