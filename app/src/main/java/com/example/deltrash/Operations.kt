@@ -4,6 +4,8 @@ package com.example.deltrash
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -85,6 +87,33 @@ fun ConfirmDialog(
                 )
             ) { Text(L("Да", "Yes", "Ha")) }
         },
+        dismissButton = { TextButton(onDismiss) { Text(L("Отмена", "Cancel", "Bekor qilish")) } }
+    )
+}
+
+@Composable
+fun RiskDialog(apps: List<App>, guarded: Set<String>, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Warning, null) },
+        title = { Text(L("Проверьте внимательно", "Check carefully", "Diqqat bilan tekshiring")) },
+        text = {
+            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(L("Удаление может нарушить работу телефона. Продолжить?",
+                    "Removing these may break phone features. Continue?",
+                    "O‘chirish telefon funksiyalarini buzishi mumkin. Davom etilsinmi?"))
+                apps.forEach {
+                    Column {
+                        Text(it.name, style = MaterialTheme.typography.titleSmall)
+                        Text(if (it.pkg in guarded) L("Защищено вами", "Protected by you", "Siz himoyalagansiz")
+                            else L("Системное приложение, безопасность не проверена", "System app not verified as safe",
+                                "Tizim ilovasi, xavfsizligi tekshirilmagan"), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onConfirm) { Text(L("Всё равно удалить", "Delete anyway", "Baribir o‘chirish")) } },
         dismissButton = { TextButton(onDismiss) { Text(L("Отмена", "Cancel", "Bekor qilish")) } }
     )
 }

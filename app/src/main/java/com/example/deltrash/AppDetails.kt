@@ -22,12 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -50,17 +45,13 @@ fun AppDetails(
     ready: Boolean,
     onDelete: () -> Unit,
     canRestore: Boolean,
-    onRestore: () -> Unit
+    onRestore: () -> Unit,
+    onClose: () -> Unit,
+    guarded: Boolean,
+    onGuard: () -> Unit
 ) {
-    // Остаток прокрутки не отдаём панели: из-за этого она дёргалась. Тянуть панель можно за верхнюю полоску.
-    val keepSheetStill = remember {
-        object : NestedScrollConnection {
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = available
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available
-        }
-    }
     Column(
-        Modifier.fillMaxWidth().nestedScroll(keepSheetStill).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        Modifier.fillMaxWidth().closeOnSwipeDown(onClose).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -124,6 +115,14 @@ fun AppDetails(
         }
         AppInfoBlock(app)
         FavoriteButton(favorite, onFavorite)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(L("Защищено от удаления", "Protected from removal", "O‘chirishdan himoyalangan"))
+                Text(L("Спросит дополнительное подтверждение", "Asks for an extra confirmation", "Qo‘shimcha tasdiq so‘raydi"),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = guarded, onCheckedChange = { onGuard() })
+        }
         FilledTonalButton(onSearch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Default.Search, null)
             Spacer(Modifier.width(8.dp))

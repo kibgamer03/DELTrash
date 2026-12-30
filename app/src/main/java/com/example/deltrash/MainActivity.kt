@@ -7,6 +7,7 @@ package com.example.deltrash
 
 import android.content.*
 import android.content.pm.*
+import android.widget.Toast
 import android.os.*
 import android.net.Uri
 import org.json.JSONObject
@@ -289,8 +290,18 @@ class MainActivity : ComponentActivity() {
         var pickedBefore by remember { mutableStateOf<Set<String>?>(null) }
         // Действие из карточки: true — восстановить, false — удалить, null — по фильтру списка.
         var sheetRestore by remember { mutableStateOf<Boolean?>(null) }
+        // Второе подтверждение для защищённых и непроверенных системных приложений.
+        var riskyAsk by remember { mutableStateOf(false) }
+        val guardedState = remember {
+            mutableStateOf(getPreferences(MODE_PRIVATE).getStringSet("guarded", null).orEmpty().toSet())
+        }
+        var profiles by remember {
+            mutableStateOf(parseProfiles(getPreferences(MODE_PRIVATE).getString("profiles", null)))
+        }
+        var showProfiles by rememberSaveable { mutableStateOf(false) }
         fun cancelConfirm() {
             confirm = false
+            riskyAsk = false
             sheetRestore = null
             pickedBefore?.let { picked = it }
             pickedBefore = null
@@ -539,7 +550,8 @@ class MainActivity : ComponentActivity() {
                                     favorites = onlyFavorites,
                                     onFavorites = { onlyFavorites = !onlyFavorites; picked = emptySet() },
                                     sort = sort,
-                                    onSort = { sort = it; appsListState.requestScrollToItem(0) }
+                                    onSort = { sort = it; appsListState.requestScrollToItem(0) },
+                                    onProfiles = { showProfiles = true }
                                 )
                             }
 
@@ -581,6 +593,7 @@ class MainActivity : ComponentActivity() {
                                             shape = groupedShape(index, shown.size),
                                             selectedPackages = pickedState,
                                             favoritePackages = favoritesState,
+                                            guardedPackages = guardedState,
                                             safe = viewRemoved || isSafe(app, recommendedPackages),
                                             recommendedTab = current == 1,
                                             databaseUnavailable = db == null,
@@ -615,9 +628,10 @@ class MainActivity : ComponentActivity() {
         }
 
         opened?.let { app ->
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = { opened = null },
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                sheetState = sheetState
             ) {
                 AppDetails(
                     app = app,
@@ -632,6 +646,18 @@ class MainActivity : ComponentActivity() {
                             Uri.parse("https://www.google.com/search?q=" + app.pkg))) }
                     },
                     icon = { AppIcon(app.pkg, 72) },
+                    onClose = {
+                        scope.launch { sheetState.hide() }.invokeOnCompletion {
+                            if (!sheetState.isVisible) opened = null
+                        }
+                    },
+                    guarded = app.pkg in guardedState.value,
+                    onGuard = {
+                        val new = if (app.pkg in guardedState.value) guardedState.value - app.pkg
+                            else guardedState.value + app.pkg
+                        guardedState.value = new
+                        getPreferences(MODE_PRIVATE).edit().putStringSet("guarded", new).apply()
+                    },
                     favorite = app.pkg in favoritesState.value,
                     onFavorite = { toggleFavorite(app.pkg) },
                     // Тот же диалог подтверждения и тот же run(), что и у массового удаления.
@@ -659,21 +685,53 @@ class MainActivity : ComponentActivity() {
             // Тот же отбор, что и в run(): показываем ровно то, что будет обработано.
             val restoring = sheetRestore ?: removedView
             val list = apps.filter { it.pkg in picked && (restoring || isSafe(it)) }
-            ConfirmDialog(
-                apps = list,
-                restore = restoring,
-                onConfirm = {
+            val risky = if (restoring) emptyList() else list.filter {
+                it.pkg in guardedState.value || (it.system && it.pkg !in recommendedPackages &&
+                    db?.optJSONObject(it.pkg)?.optString("removal") != "Recommended")
+            }
+            val proceed = {
+                    riskyAsk = false
                     confirm = false
                     pickedBefore = null
                     chosen = list
                     chosenRestore = restoring
                     sheetRestore = null
                     run(restoring)
-                },
+                    Unit
+            }
+            if (riskyAsk && risky.isNotEmpty()) RiskDialog(risky, guardedState.value, proceed, { cancelConfirm() })
+            else ConfirmDialog(
+                apps = list,
+                restore = restoring,
+                onConfirm = { if (risky.isEmpty()) proceed() else riskyAsk = true },
                 onDismiss = { cancelConfirm() },
                 icon = { AppIcon(it, 36) }
             )
         }
+        if (showProfiles) ProfilesSheet(
+            profiles = profiles,
+            picked = picked,
+            appNames = remember(apps) { apps.associate { it.pkg to it.name } },
+            onChange = {
+                profiles = it
+                getPreferences(MODE_PRIVATE).edit().putString("profiles", profilesJson(it)).apply()
+            },
+            onSelect = { profile ->
+                // Только отмечаем: удаление пользователь запускает сам и подтверждает.
+                val found = apps.filter { it.pkg in profile.packages && !it.removed && isSafe(it) }
+                showProfiles = false
+                selectTab(0)
+                removedView = false
+                removedFilter = false
+                showSystem = true
+                onlyFavorites = false
+                query = ""
+                picked = found.mapTo(HashSet()) { it.pkg }
+                Toast.makeText(this, L("Выбрано", "Selected", "Tanlandi") + ": ${found.size} / ${profile.packages.size}",
+                    Toast.LENGTH_LONG).show()
+            },
+            onDismiss = { showProfiles = false }
+        )
         results?.let { list ->
             ResultSheet(list, chosenRestore, onDismiss = { report = ""; results = null }, icon = { AppIcon(it, 36) })
         }
@@ -875,6 +933,7 @@ val uiStrings = listOf(
     "This is not a DELTrash history file", "History imported",
     *helpExtra.flatMap { listOf(it.titleEn, it.bodyEn) }.toTypedArray(),
     "Show more", "Collapse",
+    "Cleanup profiles", "These are app lists. Nothing is removed without confirmation.", "New profile", "No profiles yet. Select apps in the list and create one.", "Remove", "Select in list", "Add selected", "Rename", "Delete profile", "Profile name", "Delete profile?", "Apps stay on your phone.", "Selected", "Profiles", "Protected from removal", "Asks for an extra confirmation", "Check carefully", "Protected by you", "System app not verified as safe", "Removing these may break phone features. Continue?", "Delete anyway",
     "Cannot restore", "Restore app", "Nothing found", "By name", "By size", "By install date", "Sort", "Unavailable",
     "APK size", "Installed on", "Install source", "Type", "User app", "System app", "Status", "Installed",
     "Finished with errors"

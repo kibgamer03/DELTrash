@@ -90,7 +90,7 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit, favorites: Boolean, onFavorites: () -> Unit, sort: Int, onSort: (Int) -> Unit) {
+fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem: () -> Unit, favorites: Boolean, onFavorites: () -> Unit, sort: Int, onSort: (Int) -> Unit, onProfiles: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -99,6 +99,7 @@ fun FilterRow(removed: Boolean, system: Boolean, onRemoved: () -> Unit, onSystem
         CheckChip(system, L("Системные", "System", "Tizim"), onSystem)
         CheckChip(favorites, L("Избранные", "Favorites", "Sevimlilar"), onFavorites)
         SortChip(sort, onSort)
+        AssistChip(onClick = onProfiles, shape = CircleShape, label = { Text(L("Профили", "Profiles", "Profillar")) })
     }
 }
 
@@ -163,6 +164,7 @@ fun AppRow(
     shape: Shape,
     selectedPackages: State<Set<String>>,
     favoritePackages: State<Set<String>>,
+    guardedPackages: State<Set<String>>,
     safe: Boolean,
     recommendedTab: Boolean,
     databaseUnavailable: Boolean,
@@ -176,6 +178,9 @@ fun AppRow(
     }
     val favorite by remember(app.pkg, favoritePackages) {
         derivedStateOf { app.pkg in favoritePackages.value }
+    }
+    val guarded by remember(app.pkg, guardedPackages) {
+        derivedStateOf { app.pkg in guardedPackages.value }
     }
     val background = animateColorAsState(
         if (selected) MaterialTheme.colorScheme.secondaryContainer
@@ -194,6 +199,8 @@ fun AppRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(app.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (guarded) Icon(Icons.Default.Lock, L("Защищено от удаления", "Protected from removal", "O‘chirishdan himoyalangan"),
+                    Modifier.padding(start = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
                 if (favorite) Icon(Icons.Default.Star, L("Избранные", "Favorites", "Sevimlilar"),
                     Modifier.padding(start = 4.dp).size(16.dp), tint = MaterialTheme.colorScheme.primary)
             }
