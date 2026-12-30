@@ -287,6 +287,8 @@ class MainActivity : ComponentActivity() {
         var confirm by remember { mutableStateOf(false) }
         // Выбор до удаления из карточки: при отмене возвращаем его.
         var pickedBefore by remember { mutableStateOf<Set<String>?>(null) }
+        // Действие из карточки: true — восстановить, false — удалить, null — по фильтру списка.
+        var sheetRestore by remember { mutableStateOf<Boolean?>(null) }
         fun cancelConfirm() {
             confirm = false
             sheetRestore = null
@@ -304,8 +306,6 @@ class MainActivity : ComponentActivity() {
         }
         var onlyFavorites by rememberSaveable { mutableStateOf(false) }
         var sort by rememberSaveable { mutableIntStateOf(0) }
-        // Действие из карточки: true — восстановить, false — удалить, null — по фильтру списка.
-        var sheetRestore by remember { mutableStateOf<Boolean?>(null) }
         fun toggleFavorite(pkg: String) {
             val old = favoritesState.value
             val new = if (pkg in old) old - pkg else old + pkg
