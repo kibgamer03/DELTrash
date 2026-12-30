@@ -396,6 +396,13 @@ private fun AiChat(app: App, description: String?, close: () -> Unit) {
                         Icon(Icons.AutoMirrored.Filled.Send, L("Отправить", "Send", "Yuborish"))
                     }
                 })
+            Text(
+                L("DELTrash AI — это ИИ, он может ошибаться. Проверяйте информацию перед удалением.",
+                    "DELTrash AI is an AI and can make mistakes. Verify before removing anything.",
+                    "DELTrash AI — sun’iy intellekt, u xato qilishi mumkin. O‘chirishdan oldin tekshiring."),
+                Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant, textAlign = TextAlign.Center
+            )
         }
     }
 }
