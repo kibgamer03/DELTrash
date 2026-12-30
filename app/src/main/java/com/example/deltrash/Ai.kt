@@ -63,9 +63,19 @@ private object KeyVault {
     fun delete(c: Context) { file(c).delete() }
 }
 
-private class AiError(message: String) : Exception(message)
+private class AiError(message: String, val code: Int = 0) : Exception(message)
 
+/** 503 обычно временная: повторяем ещё два раза с паузой. */
 private fun http(path: String, key: String, body: JSONObject? = null): JSONObject {
+    for (pause in longArrayOf(2000, 5000)) {
+        try { return request(path, key, body) }
+        catch (e: AiError) { if (e.code != 503) throw e }
+        Thread.sleep(pause)
+    }
+    return request(path, key, body)
+}
+
+private fun request(path: String, key: String, body: JSONObject?): JSONObject {
     val c = URL("https://generativelanguage.googleapis.com/v1beta/$path").openConnection() as HttpURLConnection
     try {
         c.connectTimeout = 15000
@@ -83,8 +93,9 @@ private fun http(path: String, key: String, body: JSONObject? = null): JSONObjec
             401, 403 -> L("Ключ не принят или нет доступа.", "Key rejected or no access.", "Kalit qabul qilinmadi yoki ruxsat yo‘q.")
             404 -> L("Модель недоступна для этого ключа. Выберите другую.", "Model unavailable for this key. Choose another.", "Model bu kalit uchun mavjud emas. Boshqasini tanlang.")
             429 -> L("Превышен лимит запросов. Повторите позже.", "Quota exceeded. Try again later.", "So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.")
+            503 -> L("Модель перегружена (503). Повторите позже или выберите другую.", "Model overloaded (503). Retry later or choose another.", "Model band (503). Keyinroq urinib ko‘ring yoki boshqasini tanlang.")
             else -> L("Ошибка сервера", "Server error", "Server xatosi") + " ($code)"
-        })
+        }, code)
         return JSONObject(c.inputStream.bufferedReader().use { it.readText() })
     } catch (e: java.io.IOException) {
         throw AiError(L("Нет соединения с Gemini. Проверьте интернет.", "Cannot reach Gemini. Check your connection.", "Gemini bilan aloqa yo‘q. Internetni tekshiring."))
@@ -99,7 +110,24 @@ private fun flashModels(key: String): List<String> {
         .filter { it.optJSONArray("supportedGenerationMethods")?.toString()?.contains("generateContent") == true }
         .map { it.getString("name").removePrefix("models/") }
         .filter { m -> "flash" in m && listOf("image", "tts", "live", "audio").none { it in m } }
-        .sortedDescending()
+        .sortedByDescending { if (it in PREFERRED) "~$it" else it }
+}
+
+private val PREFERRED = listOf("gemini-3.5-flash-lite", "gemini-3.8-flash")
+
+/** Если выбранная модель недоступна (404, 429, 503), пробуем до трёх запасных. */
+private fun generateWithFallback(c: Context, key: String, model: String, data: String, turns: List<Pair<String, String>>): String {
+    val known = prefs(c).getStringSet("models", null).orEmpty()
+    val spare = (PREFERRED.filter { it in known } + known.sortedDescending()).distinct().filter { it != model }.take(3)
+    var failure: AiError? = null
+    for (name in listOf(model) + spare) {
+        try { return generate(key, name, data, turns) }
+        catch (e: AiError) {
+            if (e.code !in listOf(404, 429, 503)) throw e
+            failure = e
+        }
+    }
+    throw failure!!
 }
 
 private const val SYSTEM = """You are Android App Expert inside DELTrash.
@@ -193,7 +221,7 @@ private fun AiChat(app: App, description: String?, close: () -> Unit) {
                         .digest("$model|$lang|$question|$data".toByteArray()), Base64.NO_WRAP)
                     val turns = if (cacheable) listOf("user" to question) else history.takeLast(8) + ("user" to question)
                     (if (cacheable) cache.getString(id, null) else null)
-                        ?: generate(key, model, data, turns).also { if (cacheable) cache.edit().putString(id, it).apply() }
+                        ?: generateWithFallback(context, key, model, data, turns).also { if (cacheable) cache.edit().putString(id, it).apply() }
                 }
                 histories[app.pkg] = (histories[app.pkg].orEmpty() + ("user" to question) + ("model" to answer)).takeLast(20)
                 input = ""
@@ -281,6 +309,7 @@ fun AiSettingsPage() {
             run {
                 val key = input.ifEmpty { KeyVault.load(context).orEmpty() }
                 models = withContext(Dispatchers.IO) { flashModels(key).also { KeyVault.save(context, key) } }
+                prefs(context).edit().putStringSet("models", models.toSet()).apply()
                 saved = true; input = ""
                 L("Ключ принят. Выберите модель.", "Key accepted. Choose a model.", "Kalit qabul qilindi. Model tanlang.")
             }
@@ -292,11 +321,18 @@ fun AiSettingsPage() {
         models.forEach { name ->
             OutlinedButton({
                 run {
-                    withContext(Dispatchers.IO) {
-                        generate(KeyVault.load(context).orEmpty(), name, "{}", listOf("user" to "What is an Android package name?"))
+                    val problem = try {
+                        withContext(Dispatchers.IO) {
+                            generate(KeyVault.load(context).orEmpty(), name, "{}", listOf("user" to "What is an Android package name?"))
+                        }
+                        null
+                    } catch (e: AiError) {
+                        if (e.code != 503 && e.code != 429) throw e
+                        e.message
                     }
                     model = name; prefs(context).edit().putString("model", name).apply()
-                    L("Модель работает.", "Model works.", "Model ishlayapti.")
+                    if (problem == null) L("Модель работает.", "Model works.", "Model ishlayapti.")
+                    else L("Модель выбрана, но пока не проверена.", "Model selected but not verified yet.", "Model tanlandi, lekin hali tekshirilmadi.") + " " + problem
                 }
             }, enabled = !busy) { Text(name) }
         }
