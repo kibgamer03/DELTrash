@@ -74,6 +74,18 @@ Some features may depend on the manufacturer's Android skin.
 
 Internet access is used to download the description database and to translate text. For translation, app descriptions and interface strings are sent to Google Translate or MyMemory.
 
+## 🤖 DELTrash AI (optional)
+
+An assistant that explains installed apps and their permissions using the Google Gemini API.
+
+- You need your own API key. It is encrypted with Android Keystore and excluded from backups.
+- It can be turned off in **Settings → DELTrash AI**. It never removes apps or changes permissions.
+- Nothing is sent until you tap a button or send a question.
+- Sent to Google: the opened app’s name, package, version, APK size, install and update dates, system/removed status, requested permissions and whether they are granted, its Universal Android Debloater description, your question, recent messages about that app and the interface language code.
+- Chat history and cached answers are stored on the phone.
+- Google’s [Gemini API terms](https://ai.google.dev/gemini-api/terms) apply. On the free tier Google may use submitted data to improve its products, so do not type personal information.
+- AI answers can be wrong. Verify before removing anything.
+
 ## 🔧 Build
 
 The APK is built with **GitHub Actions**: open the *Actions* tab, pick the latest successful run and download the artifact. Release signing requires the `DELTRASH_KEYSTORE_BASE64`, `DELTRASH_STORE_PASSWORD`, `DELTRASH_KEY_ALIAS` and `DELTRASH_KEY_PASSWORD` secrets.

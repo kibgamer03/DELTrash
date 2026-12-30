@@ -15,3 +15,5 @@ Requirements: Android 8.0+ and a running Shizuku service.
 Internet is used to download the description database and to translate text with Google Translate or MyMemory.
 
 Warning: data of removed apps is lost. Removing system packages may break your device.
+
+Optional DELTrash AI explains apps using Google Gemini with your own API key. Data about the opened app and your questions are sent to Google.
