@@ -12,6 +12,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -191,7 +199,7 @@ fun AiSection(app: App, description: String?) {
     if (!prefs(context).getBoolean("enabled", true)) return
     var open by remember(app.pkg) { mutableStateOf(false) }
     FilledTonalButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("DELTrash AI") }
-    if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+    if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) { AiChat(app, description) { open = false } }
     }
 }
@@ -233,45 +241,83 @@ private fun AiChat(app: App, description: String?, close: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row {
-            Text(app.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            TextButton(close) { Text(L("Закрыть", "Close", "Yopish")) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val explain = L("Объясни это приложение: что делает, зачем нужно, насколько важно для системы, что сломается после удаления, чем заменить, и рекомендация: оставить, изучить или рассмотреть удаление.",
-                "Explain this app: what it does, why it exists, system importance, what breaks if removed, alternatives, and a verdict: keep, research more, or consider removing.",
-                "Bu ilovani tushuntiring: vazifasi, tizim uchun ahamiyati, o‘chirilsa nima buziladi, muqobili va tavsiya.")
-            val permissions = L("Объясни каждое разрешение: что значит, зачем может быть нужно этому приложению и насколько чувствительно.",
-                "Explain each permission: meaning, why this app may need it, and how sensitive it is.",
-                "Har bir ruxsatni tushuntiring: ma’nosi, nega kerakligi va qanchalik maxfiy.")
-            Button({ ask(explain, true) }, enabled = !busy) { Text(L("Объяснить", "Explain", "Tushuntirish")) }
-            OutlinedButton({ ask(permissions, true) }, enabled = !busy) { Text(L("Разрешения", "Permissions", "Ruxsatlar")) }
+    val explain = L("Объясни это приложение: что делает, зачем нужно, насколько важно для системы, что сломается после удаления, чем заменить, и рекомендация: оставить, изучить или рассмотреть удаление.",
+        "Explain this app: what it does, why it exists, system importance, what breaks if removed, alternatives, and a verdict: keep, research more, or consider removing.",
+        "Bu ilovani tushuntiring: vazifasi, tizim uchun ahamiyati, o‘chirilsa nima buziladi, muqobili va tavsiya.")
+    val permissions = L("Объясни каждое разрешение: что значит, зачем может быть нужно этому приложению и насколько чувствительно.",
+        "Explain each permission: meaning, why this app may need it, and how sensitive it is.",
+        "Har bir ruxsatni tushuntiring: ma’nosi, nega kerakligi va qanchalik maxfiy.")
+    val explainLabel = L("Объяснение", "Explain", "Tushuntirish")
+    val permissionsLabel = L("Разрешения", "Permissions", "Ruxsatlar")
+    val colors = MaterialTheme.colorScheme
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(close) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L("Назад", "Back", "Orqaga")) }
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                Text(app.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("DELTrash AI", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            }
+            IconButton({ histories.remove(app.pkg); error = null }, enabled = !busy && history.isNotEmpty()) {
+                Icon(Icons.Default.Delete, L("Очистить", "Clear", "Tozalash"))
+            }
         }
         val scroll = rememberScrollState()
-        LaunchedEffect(history.size) { scroll.animateScrollTo(scroll.maxValue) }
-        Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LaunchedEffect(history.size, busy, scroll.maxValue) { scroll.animateScrollTo(scroll.maxValue) }
+        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (history.isEmpty() && !busy) Text(
+                L("Спросите что-нибудь об этом приложении или выберите действие внизу.",
+                    "Ask about this app or choose an action below.",
+                    "Ilova haqida so‘rang yoki pastdagi amalni tanlang."),
+                Modifier.fillMaxWidth().padding(32.dp), color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
             history.forEach { (role, text) ->
-                Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
-                    color = if (role == "user") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    SelectionContainer { Text(text, Modifier.padding(12.dp)) }
+                val mine = role == "user"
+                val shown = when (text) { explain -> explainLabel; permissions -> permissionsLabel; else -> text }
+                Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+                    Surface(
+                        modifier = if (mine) Modifier.widthIn(max = 300.dp) else Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp,
+                            bottomStart = if (mine) 20.dp else 4.dp, bottomEnd = if (mine) 4.dp else 20.dp),
+                        color = if (mine) colors.primaryContainer else colors.surfaceContainerHigh
+                    ) {
+                        SelectionContainer {
+                            Text(shown, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
+            if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(L("Думаю…", "Thinking…", "O‘ylayapman…"), color = colors.onSurfaceVariant)
+            }
+            error?.let {
+                Surface(shape = MaterialTheme.shapes.large, color = colors.errorContainer) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(it)
+                        TextButton({ ask(last, false) }, Modifier.align(Alignment.End)) { Text(L("Повторить", "Retry", "Qayta urinish")) }
+                    }
                 }
             }
         }
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            TextButton({ ask(last, false) }) { Text(L("Повторить", "Retry", "Qayta urinish")) }
-        }
-        OutlinedTextField(input, { input = it.take(500) }, Modifier.fillMaxWidth(), maxLines = 3,
-            label = { Text(L("Задать вопрос", "Ask a question", "Savol bering")) })
-        Row {
-            TextButton({ histories.remove(app.pkg) }, enabled = !busy) { Text(L("Очистить", "Clear", "Tozalash")) }
-            Spacer(Modifier.weight(1f))
-            Button({ ask(input.trim(), false) }, enabled = !busy && input.isNotBlank()) { Text(L("Отправить", "Send", "Yuborish")) }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton({ ask(explain, true) }, Modifier.weight(1f), enabled = !busy) { Text(explainLabel, maxLines = 1) }
+                FilledTonalButton({ ask(permissions, true) }, Modifier.weight(1f), enabled = !busy) { Text(permissionsLabel, maxLines = 1) }
+            }
+            OutlinedTextField(input, { input = it.take(500) }, Modifier.fillMaxWidth(), maxLines = 4,
+                shape = RoundedCornerShape(28.dp),
+                placeholder = { Text(L("Задать вопрос", "Ask a question", "Savol bering")) },
+                trailingIcon = {
+                    IconButton({ ask(input.trim(), false) }, enabled = !busy && input.isNotBlank()) {
+                        Icon(Icons.AutoMirrored.Filled.Send, L("Отправить", "Send", "Yuborish"))
+                    }
+                })
         }
     }
 }
+
+private fun modelTitle(id: String) = id.split("-").joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
 @Composable
 fun AiSettingsPage() {
@@ -294,48 +340,90 @@ fun AiSettingsPage() {
         }
     }
 
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row {
-            Text(L("Включить ИИ", "Enable AI", "AIni yoqish"), Modifier.weight(1f))
-            Switch(enabled, { enabled = it; prefs(context).edit().putBoolean("enabled", it).apply() })
-        }
-        Text(L("Данные открытого приложения и ваши вопросы отправляются в Google Gemini.",
-            "Data about the opened app and your questions are sent to Google Gemini.",
-            "Ochilgan ilova ma’lumotlari va savollaringiz Google Gemini’ga yuboriladi."), style = MaterialTheme.typography.bodySmall)
-        Text(if (saved) L("Ключ сохранён", "Key saved", "Kalit saqlangan") else L("Ключ не добавлен", "No key", "Kalit yo‘q"))
-        OutlinedTextField(input, { input = it.trim() }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Gemini API Key") }, visualTransformation = PasswordVisualTransformation())
-        Button({
-            run {
-                val key = input.ifEmpty { KeyVault.load(context).orEmpty() }
-                models = withContext(Dispatchers.IO) { flashModels(key).also { KeyVault.save(context, key) } }
-                prefs(context).edit().putStringSet("models", models.toSet()).apply()
-                saved = true; input = ""
-                L("Ключ принят. Выберите модель.", "Key accepted. Choose a model.", "Kalit qabul qilindi. Model tanlang.")
-            }
-        }, enabled = !busy && (saved || input.isNotEmpty())) { Text(L("Проверить и сохранить", "Check and save", "Tekshirish va saqlash")) }
-        if (saved) TextButton({ KeyVault.delete(context); saved = false; models = emptyList(); status = "" }) {
-            Text(L("Удалить ключ", "Delete key", "Kalitni o‘chirish"))
-        }
-        model?.let { Text(L("Модель", "Model", "Model") + ": $it") }
-        models.forEach { name ->
-            OutlinedButton({
-                run {
-                    val problem = try {
-                        withContext(Dispatchers.IO) {
-                            generate(KeyVault.load(context).orEmpty(), name, "{}", listOf("user" to "What is an Android package name?"))
-                        }
-                        null
-                    } catch (e: AiError) {
-                        if (e.code != 503 && e.code != 429) throw e
-                        e.message
-                    }
-                    model = name; prefs(context).edit().putString("model", name).apply()
-                    if (problem == null) L("Модель работает.", "Model works.", "Model ishlayapti.")
-                    else L("Модель выбрана, но пока не проверена.", "Model selected but not verified yet.", "Model tanlandi, lekin hali tekshirilmadi.") + " " + problem
+    var showAll by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    // Список из прошлой проверки, чтобы не проверять ключ при каждом открытии.
+    LaunchedEffect(Unit) {
+        if (saved && models.isEmpty()) models = prefs(context).getStringSet("models", null).orEmpty()
+            .sortedByDescending { if (it in PREFERRED) "~$it" else it }
+    }
+
+    fun choose(name: String) {
+        if (busy) return
+        run {
+            val problem = try {
+                withContext(Dispatchers.IO) {
+                    generate(KeyVault.load(context).orEmpty(), name, "{}", listOf("user" to "What is an Android package name?"))
                 }
-            }, enabled = !busy) { Text(name) }
+                null
+            } catch (e: AiError) {
+                if (e.code != 503 && e.code != 429) throw e
+                e.message
+            }
+            model = name; prefs(context).edit().putString("model", name).apply()
+            if (problem == null) L("Модель работает.", "Model works.", "Model ishlayapti.")
+            else L("Модель выбрана, но пока не проверена.", "Model selected but not verified yet.", "Model tanlandi, lekin hali tekshirilmadi.") + " " + problem
         }
-        Text(status)
+    }
+
+    Column {
+        Surface(Modifier.fillMaxWidth(), shape = groupedShape(0, 1), color = colors.surfaceContainerLow) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(L("Включить ИИ", "Enable AI", "AIni yoqish"), style = MaterialTheme.typography.titleMedium)
+                    Text(L("Данные приложения и вопросы отправляются в Google Gemini",
+                        "App data and questions are sent to Google Gemini",
+                        "Ilova ma’lumotlari va savollar Google Gemini’ga yuboriladi"),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                Switch(enabled, { enabled = it; prefs(context).edit().putBoolean("enabled", it).apply() },
+                    Modifier.padding(start = 12.dp))
+            }
+        }
+        SectionLabel("API Key")
+        Surface(Modifier.fillMaxWidth(), shape = groupedShape(0, 1), color = colors.surfaceContainerLow) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (saved) L("Ключ сохранён", "Key saved", "Kalit saqlangan") else L("Ключ не добавлен", "No key", "Kalit yo‘q"),
+                    style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(input, { input = it.trim() }, Modifier.fillMaxWidth(), singleLine = true,
+                    shape = MaterialTheme.shapes.large,
+                    label = { Text(if (saved) L("Новый ключ", "New key", "Yangi kalit") else "Gemini API Key") },
+                    visualTransformation = PasswordVisualTransformation())
+                Button({
+                    run {
+                        val key = input.ifEmpty { KeyVault.load(context).orEmpty() }
+                        models = withContext(Dispatchers.IO) { flashModels(key).also { KeyVault.save(context, key) } }
+                        prefs(context).edit().putStringSet("models", models.toSet()).apply()
+                        saved = true; input = ""
+                        L("Ключ принят. Выберите модель.", "Key accepted. Choose a model.", "Kalit qabul qilindi. Model tanlang.")
+                    }
+                }, Modifier.fillMaxWidth(), enabled = !busy && (saved || input.isNotEmpty())) {
+                    Text(L("Проверить и сохранить", "Check and save", "Tekshirish va saqlash"))
+                }
+                if (saved) TextButton({ KeyVault.delete(context); saved = false; models = emptyList(); status = "" },
+                    Modifier.align(Alignment.End), enabled = !busy) {
+                    Text(L("Удалить ключ", "Delete key", "Kalitni o‘chirish"), color = colors.error)
+                }
+            }
+        }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+        if (status.isNotEmpty()) Text(status, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        if (models.isNotEmpty()) {
+            SectionLabel(L("Модель", "Model", "Model"))
+            // Сначала выбранная и рекомендуемые, остальные по кнопке.
+            val main = models.filter { it == model || it in PREFERRED }.ifEmpty { models.take(3) }
+            val visible = if (showAll) models else main
+            Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+                visible.forEachIndexed { i, name ->
+                    SelectRow(name == model, modelTitle(name),
+                        if (name in PREFERRED) L("Рекомендуется", "Recommended", "Tavsiya etiladi") else null,
+                        groupedShape(i, visible.size)) { choose(name) }
+                }
+            }
+            if (models.size > main.size) TextButton({ showAll = !showAll }, Modifier.align(Alignment.End)) {
+                Text(if (showAll) L("Свернуть", "Collapse", "Yig‘ish") else L("Все модели", "All models", "Barcha modellar"))
+            }
+        }
     }
 }
