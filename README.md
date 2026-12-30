@@ -104,8 +104,6 @@ An assistant that explains installed apps and their permissions using the Google
 - Google’s [Gemini API terms](https://ai.google.dev/gemini-api/terms) apply. On the free tier Google may use submitted data to improve its products, so do not type personal information.
 - AI answers can be wrong. Verify before removing anything.
 
-## 🔧 Build
+## 📥 Download
 
-The APK is built with **GitHub Actions**: open the *Actions* tab, pick the latest successful run and download the artifact. Release signing requires the `DELTRASH_KEYSTORE_BASE64`, `DELTRASH_STORE_PASSWORD`, `DELTRASH_KEY_ALIAS` and `DELTRASH_KEY_PASSWORD` secrets.
-
-To publish a new version, upload `DELTrash-app.zip` to the repository root. Successful builds are numbered v2.0, v2.1, v2.2 and so on.
+Get the ready-to-install APK from the [latest release](https://github.com/kibgamer03/DELTrash/releases/latest), open it on your phone and allow installation if Android asks.
