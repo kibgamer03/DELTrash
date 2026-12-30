@@ -34,7 +34,7 @@ Remove ads and bloatware with [Shizuku](https://github.com/RikkaApps/Shizuku), w
 | 🗂️ **Cleanup profiles** | Saved app lists; nothing is removed without confirmation |
 | 📤 **History export and import** | JSON files; import never runs any operation |
 | 🤖 **DELTrash AI** | Optional Gemini assistant with your own API key |
-| 🌍 **22 languages** | English, Russian, Uzbek and 19 more with automatic translation |
+| 🌍 **22 languages** | English, Russian, Uzbek and 19 more with optional automatic translation (off by default) |
 
 ## 🎨 Material You
 
@@ -79,9 +79,18 @@ Some features may depend on the manufacturer's Android skin.
 - Only **system** apps can be restored from DELTrash.
 - The protection list is not exhaustive: removing system packages may break your device. Use at your own risk.
 
-## 🔒 Internet and privacy
+## 🔒 Internet, privacy and encryption
 
-Internet access is used to download the description database and to translate text. For translation, app descriptions and interface strings are sent to Google Translate or MyMemory.
+| What leaves the phone | Where | How to turn it off |
+|---|---|---|
+| Download of the description database (once) | GitHub | Only by blocking the app's internet access |
+| Interface strings and app descriptions | Google Translate or MyMemory | **Off by default** (language settings) |
+| App data, permissions and your questions | Google Gemini | **Settings → DELTrash AI**; nothing is sent until you use it |
+| Package name, when you tap web search | Your browser and Google | Do not tap the button |
+
+Every service also sees your IP address.
+
+**Encryption:** requests use HTTPS. The Gemini API key is encrypted with Android Keystore. History, favorites, profiles, AI chats and exported JSON files are not separately encrypted. Cached AI answers and app settings may be included in Android system backup; the API key and chat history are excluded.
 
 ## 🤖 DELTrash AI (optional)
 

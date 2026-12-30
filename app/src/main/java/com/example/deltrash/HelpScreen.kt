@@ -37,7 +37,8 @@ val helpExtra = listOf(
     HelpTopic("История", "History", "Tarix",
         "Историю можно сохранить в файл и загрузить обратно. Импорт меняет только журнал и ничего не удаляет и не восстанавливает.",
         "History can be saved to a file and loaded back. Import only changes the log and never removes or restores anything.",
-        "Tarixni faylga saqlab, qayta yuklash mumkin. Import faqat jurnalni o‘zgartiradi, hech narsani o‘chirmaydi va tiklamaydi.")
+        "Tarixni faylga saqlab, qayta yuklash mumkin. Import faqat jurnalni o‘zgartiradi, hech narsani o‘chirmaydi va tiklamaydi."),
+    HelpTopic("DELTrash AI", "DELTrash AI", "DELTrash AI", "Необязательный помощник объясняет приложение и его разрешения. Добавьте свой ключ Gemini в настройках, выберите модель и нажмите кнопку DELTrash AI в карточке. Он ничего не удаляет и может ошибаться. Не пишите личную информацию.", "An optional assistant that explains an app and its permissions. Add your own Gemini key in settings, choose a model and tap DELTrash AI on an app card. It removes nothing and can be wrong. Do not type personal information.", "Ixtiyoriy yordamchi ilova va uning ruxsatlarini tushuntiradi. Sozlamalarda Gemini kalitingizni qo‘shing, model tanlang va ilova kartasida DELTrash AI tugmasini bosing. U hech narsani o‘chirmaydi va xato qilishi mumkin. Shaxsiy ma’lumot yozmang.")
 )
 
 @Composable

@@ -55,7 +55,7 @@ import kotlinx.coroutines.sync.withPermit
 import rikka.shizuku.Shizuku
 
 var lang by mutableStateOf("ru")
-var autoTranslate by mutableStateOf(true)
+var autoTranslate by mutableStateOf(false)
 var pack by mutableStateOf(mapOf<String, String>())
 var appearanceMode by mutableStateOf("system")
 var dynamicColorsEnabled by mutableStateOf(true)
@@ -199,7 +199,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         lang = getPreferences(MODE_PRIVATE).getString("lang", "ru")!!
-        autoTranslate = getPreferences(MODE_PRIVATE).getBoolean("autoTranslate", true)
+        autoTranslate = getPreferences(MODE_PRIVATE).getBoolean("autoTranslate", false)
         appearanceMode = getPreferences(MODE_PRIVATE).getString("appearance_mode", "system") ?: "system"
         dynamicColorsEnabled = getPreferences(MODE_PRIVATE).getBoolean("dynamic_colors", true)
         wallpaperStyle = getPreferences(MODE_PRIVATE).getInt("wallpaper_style", 0)
@@ -934,6 +934,7 @@ val uiStrings = listOf(
     "This is not a DELTrash history file", "History imported",
     *helpExtra.flatMap { listOf(it.titleEn, it.bodyEn) }.toTypedArray(),
     "Show more", "Collapse",
+    "What is sent over the internet?", "The description database is downloaded once from GitHub. With automatic translation on, texts go to Google Translate or MyMemory. DELTrash AI sends data about the opened app and your questions to Google Gemini. These services also see your IP address.", "How do I stop data being sent?", "Turn off automatic translation in the language settings; it is off by default. Turn off AI in the DELTrash AI settings. The database download can only be stopped by blocking the app’s internet access in your phone settings.", "What is encrypted?", "Requests use HTTPS. The Gemini API key is encrypted with Android Keystore. History, favorites, profiles, AI answers and exported files are not separately encrypted.", "Is app data lost on removal?", "Yes. Restoring brings back a system app, not its old data.", "What is a cleanup profile?", "A saved list of apps. It only selects them; you confirm any removal yourself.",
     "Cleanup profiles", "These are app lists. Nothing is removed without confirmation.", "New profile", "No profiles yet. Select apps in the list and create one.", "Remove", "Select in list", "Add selected", "Rename", "Delete profile", "Profile name", "Delete profile?", "Apps stay on your phone.", "Selected", "Profiles", "Protected from removal", "Asks for an extra confirmation", "Check carefully", "Protected by you", "System app not verified as safe", "Removing these may break phone features. Continue?", "Delete anyway",
     "Cannot restore", "Restore app", "Nothing found", "By name", "By size", "By install date", "Sort", "Unavailable",
     "APK size", "Installed on", "Install source", "Type", "User app", "System app", "Status", "Installed",
