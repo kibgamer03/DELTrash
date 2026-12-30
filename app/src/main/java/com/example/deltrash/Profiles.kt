@@ -65,7 +65,7 @@ fun ProfilesSheet(
                 "Hali profil yo‘q. Ro‘yxatdan ilovalarni belgilab, profil yarating."))
             profiles.forEachIndexed { index, profile ->
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().appear(index.coerceAtMost(6)),
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {

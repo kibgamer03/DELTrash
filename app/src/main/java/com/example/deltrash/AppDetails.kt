@@ -116,7 +116,7 @@ fun AppDetails(
         AppInfoBlock(app)
         AiSection(app, entry?.optString("description")?.ifBlank { null })
         FavoriteButton(favorite, onFavorite)
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.appear(2), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(L("Защищено от удаления", "Protected from removal", "O‘chirishdan himoyalangan"))
                 Text(L("Спросит дополнительное подтверждение", "Asks for an extra confirmation", "Qo‘shimcha tasdiq so‘raydi"),

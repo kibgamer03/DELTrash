@@ -57,7 +57,7 @@ fun AppInfoBlock(app: App) {
             (if (app.removed) L("Удалено", "Removed", "O‘chirildi") else L("Установлено", "Installed", "O‘rnatilgan"))
     )
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().appear(1),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {

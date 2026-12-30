@@ -2,6 +2,8 @@
 
 # 🗑️ DELTrash
 
+**English** · [Русский](README.ru.md)
+
 ### Take back your phone. No root required.
 
 Remove ads and bloatware with [Shizuku](https://github.com/RikkaApps/Shizuku), wrapped in a Material You interface.
@@ -25,6 +27,13 @@ Remove ads and bloatware with [Shizuku](https://github.com/RikkaApps/Shizuku), w
 | 🕘 **History** | See what was removed and when, jump straight to restoring |
 | 📖 **Descriptions** | Powered by the [Universal Android Debloater](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) database |
 | 🛡️ **Protection** | Key system components are blocked from removal |
+| 📊 **Overview** | Counters for installed, system, removed and favorite apps |
+| 💛 **Favorites and sorting** | Mark favorites; sort by name, APK size or install date |
+| 🔎 **App details** | Version, UID, APK size, install date and source, status |
+| 🔐 **Your own protection** | Protected apps ask for a second confirmation |
+| 🗂️ **Cleanup profiles** | Saved app lists; nothing is removed without confirmation |
+| 📤 **History export and import** | JSON files; import never runs any operation |
+| 🤖 **DELTrash AI** | Optional Gemini assistant with your own API key |
 | 🌍 **22 languages** | English, Russian, Uzbek and 19 more with automatic translation |
 
 ## 🎨 Material You
@@ -89,3 +98,5 @@ An assistant that explains installed apps and their permissions using the Google
 ## 🔧 Build
 
 The APK is built with **GitHub Actions**: open the *Actions* tab, pick the latest successful run and download the artifact. Release signing requires the `DELTRASH_KEYSTORE_BASE64`, `DELTRASH_STORE_PASSWORD`, `DELTRASH_KEY_ALIAS` and `DELTRASH_KEY_PASSWORD` secrets.
+
+To publish a new version, upload `DELTrash-app.zip` to the repository root. Successful builds are numbered v2.0, v2.1, v2.2 and so on.

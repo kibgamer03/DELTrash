@@ -541,6 +541,7 @@ class MainActivity : ComponentActivity() {
                             )
 
                             if (current == 0) {
+                                StatsRow(query.isEmpty(), apps, favoritesState)
                                 SearchField(query) { query = it }
                                 FilterRow(
                                     removed = viewRemoved,

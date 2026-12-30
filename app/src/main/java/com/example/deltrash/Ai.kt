@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -275,7 +276,11 @@ fun AiSection(app: App, description: String?) {
     val context = LocalContext.current
     if (!prefs(context).getBoolean("enabled", true)) return
     var open by remember(app.pkg) { mutableStateOf(false) }
-    FilledTonalButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("DELTrash AI") }
+    FilledTonalButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).appear(3)) {
+        Icon(Icons.Default.Build, null)
+        Spacer(Modifier.width(8.dp))
+        Text("DELTrash AI")
+    }
     if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) { AiChat(app, description) { open = false } }
     }
@@ -352,7 +357,7 @@ private fun AiChat(app: App, description: String?, close: () -> Unit) {
             history.forEach { (role, text) ->
                 val mine = role == "user"
                 val shown = when (text) { explain -> explainLabel; permissions -> permissionsLabel; else -> text }
-                Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+                Box(Modifier.fillMaxWidth().appear(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                     Surface(
                         modifier = if (mine) Modifier.widthIn(max = 300.dp) else Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp,
@@ -365,7 +370,7 @@ private fun AiChat(app: App, description: String?, close: () -> Unit) {
                     }
                 }
             }
-            if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (busy) Row(Modifier.appear(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 Text(L("Думаю…", "Thinking…", "O‘ylayapman…"), color = colors.onSurfaceVariant)
             }
