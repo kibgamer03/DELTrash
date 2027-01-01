@@ -9,80 +9,95 @@
 <meta property="og:title" content="DELTrash: Android debloater without root">
 <meta property="og:image" content="https://raw.githubusercontent.com/kibgamer03/DELTrash/main/fastlane/metadata/android/en-US/images/icon.png">
 <link rel="icon" href="https://raw.githubusercontent.com/kibgamer03/DELTrash/main/fastlane/metadata/android/en-US/images/icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fdf6f8;--card:#fff;--ink:#2a1520;--soft:#6d5460;--a:#944263;--on:#fff;--tint:#ffd9e5;color-scheme:light dark}
-:root[data-p="1"]{--a:#355ca8;--tint:#d8e2ff}
-:root[data-p="2"]{--a:#006b5c;--tint:#9ff2df}
-:root[data-p="3"]{--a:#8a5024;--tint:#ffdcc3}
+:root{--bg:#faf8f9;--card:#fff;--ink:#22191d;--soft:#655960;--line:#22191d1a;--a:#944263;--on:#fff;color-scheme:light}
+:root[data-p="1"]{--a:#355ca8}
+:root[data-p="2"]{--a:#006b5c}
+:root[data-p="3"]{--a:#8a5024}
 @media(prefers-color-scheme:dark){
-:root{--bg:#1a1216;--card:#271c21;--ink:#f4e3e9;--soft:#c5adb7;--a:#ffb0ca;--on:#4c1a30;--tint:#5c2b42}
-:root[data-p="1"]{--a:#aec6ff;--on:#002e6a;--tint:#1c447e}
-:root[data-p="2"]{--a:#82d5c3;--on:#00382f;--tint:#005045}
-:root[data-p="3"]{--a:#ffb783;--on:#4e2600;--tint:#6d3a0f}}
+:root{--bg:#161314;--card:#211d1f;--ink:#f0e9ec;--soft:#b9adb2;--line:#f0e9ec1a;--a:#ffb0ca;--on:#4c1a30;color-scheme:dark}
+:root[data-p="1"]{--a:#aec6ff;--on:#002e6a}
+:root[data-p="2"]{--a:#82d5c3;--on:#00382f}
+:root[data-p="3"]{--a:#ffb783;--on:#4e2600}}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 'Golos Text',system-ui,sans-serif;transition:background .4s,color .4s;overflow-x:hidden}
-.w{max-width:1040px;margin:auto;padding:0 20px}
-h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.15}
-h1{font-size:clamp(2rem,7vw,3.8rem);font-weight:800}
-h2{font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:24px}
-header{display:flex;justify-content:space-between;align-items:center;padding-block:18px;gap:12px}
-header b{font-family:Unbounded,system-ui}
-button{font:inherit;cursor:pointer;border:0;color:inherit;background:var(--card)}
-:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-.pal{display:flex;gap:8px;align-items:center}
-.pal button{width:28px;height:28px;border-radius:50%;background:var(--c);transition:transform .25s}
-@media(hover:hover){.pal button:not(.lang):hover{transform:scale(1.2) rotate(20deg)}}
-.pal .lang{width:auto;border-radius:20px;background:var(--tint);padding:0 12px}
-.pal .lang.spin{animation:flip .4s ease}
-@keyframes flip{50%{transform:rotateY(90deg)}}
-.hero{display:grid;gap:36px;padding-block:32px 72px;align-items:center}
-.hero p{color:var(--soft);margin:16px 0 26px;max-width:32em}
-.btn{display:inline-block;background:var(--a);color:var(--on);padding:15px 28px;border-radius:40px;text-decoration:none;font-weight:600;transition:border-radius .3s,transform .3s}
-@media(hover:hover){.btn:hover{border-radius:14px;transform:translateY(-2px)}}
-.demo{background:var(--card);border-radius:36px;padding:18px}
-.demo ul{list-style:none;padding:0;min-height:330px}
-.demo li button{display:flex;justify-content:space-between;width:100%;text-align:left;background:var(--tint);padding:12px 18px;border-radius:18px;margin-bottom:8px;transition:transform .5s cubic-bezier(.5,-.4,.8,.6),opacity .5s}
-.demo li.out button{transform:translate(20%,240px) rotate(14deg) scale(.2);opacity:0;pointer-events:none}
-.demo small{color:var(--soft);display:block}
-.bin{display:flex;justify-content:space-between;align-items:center;gap:10px}
-section{padding-block:56px}
-.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
-.shots img{width:min(68vw,270px);height:auto;aspect-ratio:9/16;border-radius:28px;scroll-snap-align:center;transition:transform .35s}
-@media(hover:hover){.shots img:hover{transform:translateY(-8px) rotate(-1deg)}}
-.feat{display:grid;gap:0 40px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.feat p{border-top:2px solid var(--tint);padding:18px 0;color:var(--soft)}
-.feat strong{display:block;color:var(--ink)}
-ol{padding-left:22px}ol li{margin-bottom:12px}
-details{background:var(--card);border-radius:20px;padding:16px 20px;margin-bottom:8px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 'Golos Text',system-ui,sans-serif;overflow-x:hidden}
+.w{max-width:1040px;margin:auto;padding-inline:24px}
+h1,h2,.logo{font-family:Unbounded,system-ui,sans-serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(28px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:24px}
+a{color:var(--a)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-block:16px}
+.pal{display:flex;gap:4px;align-items:center}
+.pal [data-c]{width:32px;height:32px;border-radius:50%;border:8px solid transparent;background:var(--c) padding-box}
+.pal [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c)}
+#lang{height:32px;padding:0 12px;margin-left:8px;border:1px solid var(--line);border-radius:8px}
+.hero{display:grid;gap:40px;padding-block:32px 72px;align-items:center}
+.hero p{color:var(--soft);margin:16px 0 24px;max-width:30em}
+.act{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.btn{display:inline-block;background:var(--a);color:var(--on);padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:600;transition:opacity .16s}
+.btn:hover{opacity:.88}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.demo ul{list-style:none;padding:0;margin-block:8px 16px}
+.demo li{height:56px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;height:55px;padding:0 8px;text-align:left;line-height:1.3;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s}
+.row:hover{background:var(--line)}
+.row:disabled{pointer-events:none;opacity:0}
+small{display:block;color:var(--soft);font-size:13px}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bin{border:1px dashed var(--a);border-radius:4px 4px 16px 16px;padding:12px;margin-bottom:12px;min-height:128px}
+.binhead{display:flex;align-items:center;gap:8px}
+.binhead svg{color:var(--a)}
+.binhead output{flex:1;font-variant-numeric:tabular-nums}
+#undo{color:var(--a);font-weight:600}
+#undo:disabled{opacity:.4;cursor:default}
+#gone{list-style:none;padding:0;margin-top:8px;font:13px/20px ui-monospace,monospace;color:var(--soft)}
+#gone li{height:auto;border:0;text-decoration:line-through var(--a) 2px}
+#msg{color:var(--a);font-size:13px;min-height:20px}
+section{padding-block:48px}
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px}
+.shots img{width:min(68vw,260px);height:auto;aspect-ratio:9/16;border-radius:20px;border:1px solid var(--line);scroll-snap-align:center}
+dl{display:grid;grid-template-columns:minmax(0,1fr)}
+dl div{display:grid;gap:4px 24px;padding:16px 0;border-top:1px solid var(--line)}
+dt{font-weight:600}dd{color:var(--soft)}
+ol{padding-left:24px;max-width:40em}ol li{margin-bottom:12px;padding-left:4px}
+details{border-top:1px solid var(--line);padding:16px 0;max-width:44em}
 summary{cursor:pointer;font-weight:600}
-details[open] p{animation:in .35s}
-@keyframes in{from{opacity:0;transform:translateY(-8px)}}
-footer{padding-block:40px;color:var(--soft)}footer a{color:var(--a)}
-@media(min-width:800px){.hero{grid-template-columns:1.2fr 1fr}}
+details p{color:var(--soft);margin-top:8px}
+footer{padding-block:32px;color:var(--soft)}
+@media(min-width:640px){dl div{grid-template-columns:240px 1fr}}
+@media(min-width:800px){.hero{grid-template-columns:1fr 1fr}}
 html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="w"><b>DELTrash</b>
+<header class="w"><b class="logo">DELTrash</b>
 <div class="pal">
 <button style="--c:#b45a7d" data-c="0" aria-label="Pink"></button><button style="--c:#4a75c9" data-c="1" aria-label="Blue"></button><button style="--c:#1d8a77" data-c="2" aria-label="Green"></button><button style="--c:#b06a35" data-c="3" aria-label="Orange"></button>
-<button class="lang" id="lang">EN</button></div></header>
+<button id="lang">EN</button></div></header>
 <main>
 <div class="w hero">
 <div>
-<h1><span data-ru>Выбросьте лишнее из телефона</span><span data-en>Take back your phone</span></h1>
-<p data-ru>DELTrash удаляет рекламу и предустановленные приложения Android через Shizuku. Root не нужен.</p>
-<p data-en>DELTrash removes ads and bloatware from Android using Shizuku. No root required.</p>
+<h1><span data-ru>Удалите предустановленные приложения Android без root</span><span data-en>Remove preinstalled Android apps without root</span></h1>
+<p data-ru>DELTrash убирает рекламу, аналитику и лишнее от производителя через Shizuku</p>
+<p data-en>DELTrash uses Shizuku to remove ads, analytics and vendor bloatware</p>
+<div class="act">
 <a class="btn" href="https://github.com/kibgamer03/DELTrash/releases/latest"><span data-ru>Скачать APK</span><span data-en>Download APK</span></a>
+<a href="https://github.com/kibgamer03/DELTrash"><span data-ru>Код на GitHub</span><span data-en>Source on GitHub</span></a>
+</div>
 </div>
 <div class="demo">
-<p><strong data-ru>Попробуйте: нажмите на лишнее</strong><strong data-en>Try it: tap what you don’t need</strong></p>
+<strong data-ru>Нажмите на лишнее приложение</strong><strong data-en>Tap an app you don’t need</strong>
 <ul id="list"></ul>
-<div class="bin"><output id="n" aria-live="polite">0 / 5</output><button class="btn" id="undo"><span data-ru>Восстановить</span><span data-en>Restore</span></button></div>
-<small data-ru>Это демонстрация, с вашим телефоном ничего не происходит.</small><small data-en>This is a demo. Nothing happens to your phone.</small>
+<div class="bin" id="bin">
+<div class="binhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg><output id="n" aria-live="polite"></output><button id="undo"><span data-ru>Восстановить</span><span data-en>Restore</span></button></div>
+<ul id="gone"></ul>
+</div>
+<p id="msg" role="status"></p>
+<small data-ru>Это демонстрация, с вашим телефоном ничего не происходит</small><small data-en>This is a demo. Nothing happens to your phone</small>
 </div>
 </div>
 <section class="w">
@@ -91,14 +106,14 @@ html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
 </section>
 <section class="w">
 <h2><span data-ru>Что умеет</span><span data-en>What it does</span></h2>
-<div class="feat">
-<p data-ru><strong>Поиск и фильтры</strong>По названию или имени пакета.</p><p data-en><strong>Search and filters</strong>By app name or package.</p>
-<p data-ru><strong>Рекомендации</strong>Реклама, аналитика и мусор от производителей.</p><p data-en><strong>Recommendations</strong>Ads, analytics and vendor bloatware.</p>
-<p data-ru><strong>Восстановление</strong>Возвращает удалённые системные приложения.</p><p data-en><strong>Restore</strong>Brings back removed system apps.</p>
-<p data-ru><strong>Защита</strong>Ключевые компоненты нельзя удалить.</p><p data-en><strong>Protection</strong>Key system components are blocked.</p>
-<p data-ru><strong>История</strong>Что и когда было удалено.</p><p data-en><strong>History</strong>What was removed and when.</p>
-<p data-ru><strong>22 языка и Material You</strong>Цвета под обои на Android 12+.</p><p data-en><strong>22 languages and Material You</strong>Wallpaper colors on Android 12+.</p>
-</div>
+<dl>
+<div><dt data-ru>Поиск и фильтры</dt><dt data-en>Search and filters</dt><dd data-ru>По названию или имени пакета</dd><dd data-en>By app name or package</dd></div>
+<div><dt data-ru>Рекомендации</dt><dt data-en>Recommendations</dt><dd data-ru>Реклама, аналитика и мусор от производителей</dd><dd data-en>Ads, analytics and vendor bloatware</dd></div>
+<div><dt data-ru>Восстановление</dt><dt data-en>Restore</dt><dd data-ru>Возвращает удалённые системные приложения</dd><dd data-en>Brings back removed system apps</dd></div>
+<div><dt data-ru>Защита</dt><dt data-en>Protection</dt><dd data-ru>Ключевые компоненты нельзя удалить</dd><dd data-en>Key system components are blocked</dd></div>
+<div><dt data-ru>История</dt><dt data-en>History</dt><dd data-ru>Что и когда было удалено</dd><dd data-en>What was removed and when</dd></div>
+<div><dt data-ru>22 языка и Material You</dt><dt data-en>22 languages and Material You</dt><dd data-ru>Цвета под обои на Android 12+</dd><dd data-en>Wallpaper colors on Android 12+</dd></div>
+</dl>
 </section>
 <section class="w">
 <h2><span data-ru>Как начать</span><span data-en>Getting started</span></h2>
@@ -114,17 +129,30 @@ html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
 <footer class="w">GPL-3.0, <a href="https://github.com/kibgamer03/DELTrash">GitHub</a></footer>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
-const apps=[['Analytics','com.miui.analytics'],['GetApps','com.xiaomi.mipicks'],['Meta Services','com.facebook.services'],['Meta App Installer','com.facebook.system'],['msa','com.miui.msa.global']];
-let n=0;
-function draw(){n=0;$('n').textContent='0 / 5';$('list').innerHTML=apps.map(a=>`<li><button><span>${a[0]}<small>${a[1]}</small></span><span>✕</span></button></li>`).join('')}
-draw();
-$('list').onclick=e=>{const li=e.target.closest('li');if(!li||li.className)return;li.className='out';$('n').textContent=++n+' / 5'};
+const apps=[['Analytics','com.miui.analytics'],['GetApps','com.xiaomi.mipicks'],['Meta Services','com.facebook.services'],['Meta App Installer','com.facebook.system'],['System UI','com.android.systemui',1]];
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+let gone=[],blocked=false;
+function text(){const ru=root.lang=='ru';
+$('n').textContent=(ru?'В корзине: ':'In the bin: ')+gone.length;
+$('msg').textContent=blocked?(ru?'System UI защищён, удалить нельзя':'System UI is protected and can’t be removed'):'';
+$('undo').disabled=!gone.length;
+$('gone').innerHTML=gone.map(p=>`<li>${p}</li>`).join('')}
+function draw(){gone=[];blocked=false;
+$('list').innerHTML=apps.map((a,i)=>`<li><button class="row" data-i="${i}"><span>${a[0]}<small>${a[1]}</small></span>${icon(a[2]?'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3':'M7 7l10 10M17 7 7 17')}</button></li>`).join('');text()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=apps[b.dataset.i];blocked=!!a[2];
+if(!blocked){const dy=$('bin').getBoundingClientRect().top-b.getBoundingClientRect().top;b.style.transform=`translateY(${dy}px) scale(.4)`;b.disabled=true;gone.push(a[1])}text()};
 $('undo').onclick=draw;
-$('shots').innerHTML=[2,4,5,6,7,8,3].map(i=>`<img loading="lazy" width="1080" height="1920" alt="DELTrash Android app screenshot ${i}" src="https://raw.githubusercontent.com/kibgamer03/DELTrash/main/fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png">`).join('');
-document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>root.dataset.p=b.dataset.c);
-function setLang(l){root.lang=l;$('lang').textContent=l=='ru'?'EN':'RU'}
-$('lang').onclick=e=>{const b=e.currentTarget;setLang(root.lang=='ru'?'en':'ru');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')};
-if(!navigator.language.startsWith('ru'))setLang('en');
+$('shots').innerHTML=[2,4,5,6,7,8,3].map((i,k)=>`<img loading="lazy" width="1080" height="1920" alt="DELTrash Android app screenshot ${k+1}" src="https://raw.githubusercontent.com/kibgamer03/DELTrash/main/fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png">`).join('');
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},load=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const dots=document.querySelectorAll('[data-c]');
+function setP(p){root.dataset.p=p;dots.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==p))}
+dots.forEach(b=>b.onclick=()=>{setP(b.dataset.c);save('p',b.dataset.c)});
+function setLang(l){root.lang=l;$('lang').textContent=l=='ru'?'EN':'RU';
+document.title=l=='ru'?'DELTrash: удаление системных приложений без root':'DELTrash: Android debloater without root';text()}
+$('lang').onclick=()=>{const l=root.lang=='ru'?'en':'ru';setLang(l);save('l',l)};
+draw();
+setP(load('p')||'0');
+setLang(load('l')||(navigator.language.startsWith('ru')?'ru':'en'));
 </script>
 </body>
 </html>
