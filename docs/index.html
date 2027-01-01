@@ -30,34 +30,17 @@ header{display:flex;justify-content:space-between;align-items:center;padding-blo
 #lang{padding:4px 14px;border:1px solid var(--line);border-radius:4px;transition:border-color .3s}
 #lang:hover{border-color:var(--ink)}
 .hero{padding-block:48px 72px}
-.split{display:grid;gap:48px;margin-top:40px;padding-top:32px;border-top:1px solid var(--line);align-items:start;animation:in 1s .35s var(--e) both}
+.split{display:grid;gap:48px;margin-top:40px;padding-top:32px;border-top:1px solid var(--line);align-items:center;animation:in 1s .35s var(--e) both}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
 .split p.lead{color:var(--soft);font-size:20px;max-width:24em;margin-bottom:32px}
 .act{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
 .btn{position:relative;overflow:hidden;isolation:isolate;background:var(--ink);color:#09090a;padding:16px 32px;border-radius:4px;text-decoration:none;font-weight:600;transition:color .4s}
 .btn::before{content:"";position:absolute;inset:0;background:var(--a);z-index:-1;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--e)}
 .btn:hover::before,.btn:focus-visible::before{transform:none;transform-origin:left}
-.demo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
-.demo ul{list-style:none;padding:0;margin-block:12px 16px}
-.demo li{height:56px;border-top:1px solid var(--line)}
-.row{display:flex;justify-content:space-between;align-items:center;width:100%;height:55px;padding:0 4px;text-align:left;line-height:1.3;transition:padding .4s var(--e),background .3s}
-.row:hover{background:#ffffff0a;padding-inline:12px}
-.row:disabled{visibility:hidden}
-.row.no{animation:no .4s}
-@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(6px)}}
-small{display:block;color:var(--soft);font-size:13px}
-svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.bin{border:1px solid var(--line);border-radius:4px;padding:12px;margin-bottom:12px;min-height:136px;transition:border-color .4s}
-.bin.hit{border-color:var(--a)}
-.binhead{display:flex;align-items:center;gap:8px}
-.binhead output{flex:1;font-variant-numeric:tabular-nums}
-#undo{transition:opacity .3s}#undo:disabled{opacity:.3;cursor:default}
-#gone{margin-top:8px;font:13px/20px ui-monospace,monospace;color:var(--soft)}
-#gone li{height:20px;border:0}
-#gone span{background:linear-gradient(var(--a),var(--a)) 0 55%/100% 1px no-repeat}
-#gone li.new span{animation:strike .6s .35s var(--e) both}
-@keyframes strike{from{background-size:0 1px}}
-#msg{color:var(--a);font-size:13px;min-height:20px}
+ul{padding-left:24px;max-width:44em;color:var(--soft)}ul li{margin-bottom:12px;padding-left:8px}
+strong{color:var(--ink)}
+.note{color:var(--soft);margin-block:8px 24px;max-width:44em}
+details ol,details ul{margin-top:16px}
 section{padding-block:72px}
 section.wait{opacity:0;transform:translateY(32px)}
 section{transition:opacity .9s var(--e),transform .9s var(--e)}
@@ -74,7 +57,7 @@ details p{color:var(--soft);margin-top:12px}
 details[open] p{animation:in .5s var(--e)}
 footer{padding-block:32px;color:var(--soft);border-top:1px solid var(--line)}
 @media(min-width:640px){dl div{grid-template-columns:1fr 1fr}}
-@media(min-width:800px){.split{grid-template-columns:1fr 1fr}}
+@media(min-width:800px){.split{grid-template-columns:1fr}}
 html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
@@ -94,16 +77,6 @@ html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
 <a href="https://github.com/kibgamer03/DELTrash"><span data-ru>Код на GitHub</span><span data-en>Source on GitHub</span></a>
 </div>
 </div>
-<div class="demo">
-<strong data-ru>Нажмите на лишнее приложение</strong><strong data-en>Tap an app you don’t need</strong>
-<ul id="list"></ul>
-<div class="bin" id="bin">
-<div class="binhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg><output id="n" aria-live="polite"></output><button id="undo"><span data-ru>Восстановить</span><span data-en>Restore</span></button></div>
-<ul id="gone"></ul>
-</div>
-<p id="msg" role="status"></p>
-<small data-ru>Это демонстрация, с вашим телефоном ничего не происходит</small><small data-en>This is a demo. Nothing happens to your phone</small>
-</div>
 </div>
 </div>
 <section class="w">
@@ -111,52 +84,66 @@ html[lang=ru] [data-en],html[lang=en] [data-ru]{display:none}
 <div class="shots" id="shots" tabindex="0"></div>
 </section>
 <section class="w">
-<h2><span data-ru>Что умеет</span><span data-en>What it does</span></h2>
-<dl>
-<div><dt data-ru>Поиск и фильтры</dt><dt data-en>Search and filters</dt><dd data-ru>По названию или имени пакета</dd><dd data-en>By app name or package</dd></div>
-<div><dt data-ru>Рекомендации</dt><dt data-en>Recommendations</dt><dd data-ru>Реклама, аналитика и мусор от производителей</dd><dd data-en>Ads, analytics and vendor bloatware</dd></div>
-<div><dt data-ru>Восстановление</dt><dt data-en>Restore</dt><dd data-ru>Возвращает удалённые системные приложения</dd><dd data-en>Brings back removed system apps</dd></div>
-<div><dt data-ru>Защита</dt><dt data-en>Protection</dt><dd data-ru>Ключевые компоненты нельзя удалить</dd><dd data-en>Key system components are blocked</dd></div>
-<div><dt data-ru>История</dt><dt data-en>History</dt><dd data-ru>Что и когда было удалено</dd><dd data-en>What was removed and when</dd></div>
-<div><dt data-ru>22 языка и Material You</dt><dt data-en>22 languages and Material You</dt><dd data-ru>Цвета под обои на Android 12+</dd><dd data-en>Wallpaper colors on Android 12+</dd></div>
+<h2><span data-ru>Возможности</span><span data-en>Features</span></h2>
+<dl><div><dt><span data-ru>Все приложения</span><span data-en>All apps</span></dt><dd><span data-ru>Поиск по названию и пакету, фильтры системных и удалённых</span><span data-en>Search by name or package, system and removed filters</span></dd></div>
+<div><dt><span data-ru>Сводка</span><span data-en>Overview</span></dt><dd><span data-ru>Сколько приложений установлено, системных, удалённых и избранных</span><span data-en>Installed, system, removed and favorite app counts</span></dd></div>
+<div><dt><span data-ru>Рекомендации</span><span data-en>Recommendations</span></dt><dd><span data-ru>Реклама, аналитика и лишние приложения разных производителей</span><span data-en>Ads, analytics and unneeded vendor apps</span></dd></div>
+<div><dt><span data-ru>Избранное и сортировка</span><span data-en>Favorites and sorting</span></dt><dd><span data-ru>По названию, размеру APK или дате установки</span><span data-en>By name, APK size or install date</span></dd></div>
+<div><dt><span data-ru>Подробности</span><span data-en>Details</span></dt><dd><span data-ru>Версия, UID, размер APK, дата и источник установки, статус</span><span data-en>Version, UID, APK size, install date and source, status</span></dd></div>
+<div><dt><span data-ru>Восстановление</span><span data-en>Restore</span></dt><dd><span data-ru>Возврат удалённых системных приложений</span><span data-en>Bring back removed system apps</span></dd></div>
+<div><dt><span data-ru>История</span><span data-en>History</span></dt><dd><span data-ru>Поиск, экспорт и импорт в JSON. Импорт не выполняет операций</span><span data-en>Search, JSON export and import. Importing performs no actions</span></dd></div>
+<div><dt><span data-ru>Защита</span><span data-en>Protection</span></dt><dd><span data-ru>Критичные компоненты заблокированы, свои можно защитить вторым подтверждением</span><span data-en>Critical components are blocked; protect your own with a second confirmation</span></dd></div>
+<div><dt><span data-ru>Профили очистки</span><span data-en>Cleanup profiles</span></dt><dd><span data-ru>Списки приложений. Без подтверждения ничего не удаляется</span><span data-en>App lists. Nothing is removed without confirmation</span></dd></div>
+<div><dt><span data-ru>Описания</span><span data-en>Descriptions</span></dt><dd><span data-ru>Из базы <a href="https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation">Universal Android Debloater</a></span><span data-en>From the <a href="https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation">Universal Android Debloater</a> database</span></dd></div>
+<div><dt><span data-ru>DELTrash AI</span><span data-en>DELTrash AI</span></dt><dd><span data-ru>Необязательный помощник на Gemini с вашим API-ключом</span><span data-en>Optional Gemini assistant using your API key</span></dd></div>
+<div><dt><span data-ru>22 языка</span><span data-en>22 languages</span></dt><dd><span data-ru>Русский, английский, узбекский и ещё 19 с автопереводом (по умолчанию выключен)</span><span data-en>Russian, English, Uzbek and 19 more with auto-translation (off by default)</span></dd></div>
 </dl>
 </section>
 <section class="w">
-<h2><span data-ru>Как начать</span><span data-en>Getting started</span></h2>
-<ol data-ru><li>Установите <a href="https://github.com/RikkaApps/Shizuku">Shizuku</a> и запустите его. На Android 11+ это можно сделать прямо на телефоне, на 8–10 нужен компьютер.</li><li>Установите DELTrash (Android 8+) и дайте доступ Shizuku.</li><li>Выберите приложения и нажмите «Удалить».</li></ol>
-<ol data-en><li>Install and start <a href="https://github.com/RikkaApps/Shizuku">Shizuku</a>. Android 11+ can do it on the phone; 8–10 needs a computer.</li><li>Install DELTrash (Android 8+) and grant Shizuku access.</li><li>Select apps and tap Delete.</li></ol>
+<h2><span data-ru>Оформление</span><span data-en>Appearance</span></h2>
+<ul><li><span data-ru>Цвета обоев в четырёх стилях или 12 встроенных палитр</span><span data-en>Wallpaper colors in four styles, or 12 built-in palettes</span></li><li><span data-ru>Светлая, тёмная и системная темы, тематический значок</span><span data-en>Light, dark and system themes, themed icon</span></li><li><span data-ru>Плавные переходы и жест «назад»</span><span data-en>Smooth transitions and back gesture</span></li></ul>
 </section>
 <section class="w">
-<h2><span data-ru>Вопросы</span><span data-en>Questions</span></h2>
-<details><summary><span data-ru>Это безопасно?</span><span data-en>Is it safe?</span></summary><p data-ru>Данные удалённых приложений стираются, а защитный список не охватывает всё. Проверяйте каждый пакет: удаление системного компонента может нарушить работу телефона.</p><p data-en>Removed apps lose their data, and the protection list is not exhaustive. Check each package: removing a system component may break your phone.</p></details>
-<details><summary><span data-ru>Зачем нужен интернет?</span><span data-en>Why internet access?</span></summary><p data-ru>Чтобы загружать базу описаний и переводить тексты через Google Translate или MyMemory. Перевод можно выключить.</p><p data-en>To download app descriptions and translate text with Google Translate or MyMemory. Translation can be turned off.</p></details>
+<h2><span data-ru>Поддержка Android</span><span data-en>Android support</span></h2>
+<dl><div><dt><span data-ru>8.0–10</span><span data-en>8.0–10</span></dt><dd><span data-ru>Основные функции и палитры. Shizuku запускается с компьютера (ADB)</span><span data-en>Core features and palettes. Shizuku is started from a computer (ADB)</span></dd></div>
+<div><dt><span data-ru>11</span><span data-en>11</span></dt><dd><span data-ru>Shizuku можно запустить на телефоне через отладку по Wi‑Fi</span><span data-en>Shizuku can be started on the phone via wireless debugging</span></dd></div>
+<div><dt><span data-ru>12</span><span data-en>12</span></dt><dd><span data-ru>Плюс цвета обоев</span><span data-en>Adds wallpaper colors</span></dd></div>
+<div><dt><span data-ru>13</span><span data-en>13</span></dt><dd><span data-ru>Плюс тематический значок</span><span data-en>Adds themed icon</span></dd></div>
+<div><dt><span data-ru>14 и новее</span><span data-en>14 and newer</span></dt><dd><span data-ru>Плюс анимация жеста «назад» за пальцем</span><span data-en>Adds predictive back animation</span></dd></div>
+</dl>
+<p class="note"><span data-ru>Часть функций зависит от оболочки производителя</span><span data-en>Some features depend on the manufacturer’s Android skin</span></p>
+</section>
+<section class="w">
+<h2><span data-ru>Начало работы</span><span data-en>Getting started</span></h2>
+<ol><li><span data-ru>Установите <a href="https://github.com/RikkaApps/Shizuku">Shizuku</a> и запустите его</span><span data-en>Install and start <a href="https://github.com/RikkaApps/Shizuku">Shizuku</a></span></li><li><span data-ru>Установите DELTrash и разрешите доступ к Shizuku</span><span data-en>Install DELTrash and grant Shizuku access</span></li><li><span data-ru>Отметьте приложения и нажмите «Удалить»</span><span data-en>Select apps and tap Delete</span></li></ol><p class="note"><span data-ru>После каждой перезагрузки Shizuku нужно запускать заново</span><span data-en>Shizuku must be started again after every reboot</span></p><details><summary><span data-ru>Как запустить Shizuku по Wi‑Fi (Android 11+)</span><span data-en>Starting Shizuku over Wi‑Fi (Android 11+)</span></summary><ol><li><span data-ru>Откройте Настройки → О телефоне и 7 раз нажмите на номер сборки</span><span data-en>Open Settings → About phone and tap the build number 7 times</span></li><li><span data-ru>В параметрах разработчика включите «Отладку по USB» и «Отладку по Wi‑Fi». На Xiaomi ещё «Отладку по USB (настройки безопасности)»</span><span data-en>In developer options enable USB debugging and Wireless debugging. On Xiaomi also enable USB debugging (Security settings)</span></li><li><span data-ru>В Shizuku нажмите «Сопряжение» и введите код с экрана отладки по Wi‑Fi</span><span data-en>In Shizuku tap Pairing and enter the code from the Wireless debugging screen</span></li><li><span data-ru>Нажмите «Запустить»</span><span data-en>Tap Start</span></li></ol></details>
+
+</section>
+<section class="w">
+<h2><span data-ru>Предупреждение</span><span data-en>Warning</span></h2>
+<ul><li><span data-ru>Приложения удаляются только для текущего пользователя. <strong>Их данные теряются</strong></span><span data-en>Apps are removed for the current user only. <strong>Their data is lost</strong></span></li><li><span data-ru>DELTrash может восстановить только <strong>системные</strong> приложения</span><span data-en>DELTrash can restore <strong>system</strong> apps only</span></li><li><span data-ru>Список защиты неполный: удаление системных пакетов может нарушить работу устройства. Вы действуете на свой риск</span><span data-en>The protection list is incomplete: removing system packages may break your device. Proceed at your own risk</span></li></ul>
+</section>
+<section class="w">
+<h2><span data-ru>Интернет и конфиденциальность</span><span data-en>Internet and privacy</span></h2>
+<p class="note"><span data-ru>Что уходит с телефона, куда и как это отключить</span><span data-en>What leaves your phone, where it goes and how to turn it off</span></p><dl><div><dt><span data-ru>Загрузка базы описаний (один раз)</span><span data-en>Description database download (once)</span></dt><dd><span data-ru>GitHub. Отключается только запретом интернета для приложения</span><span data-en>GitHub. Only by blocking the app’s internet access</span></dd></div>
+<div><dt><span data-ru>Строки интерфейса и описания приложений</span><span data-en>Interface strings and app descriptions</span></dt><dd><span data-ru>Google Переводчик или MyMemory. По умолчанию выключено (настройки языка)</span><span data-en>Google Translate or MyMemory. Off by default (language settings)</span></dd></div>
+<div><dt><span data-ru>Данные приложения, разрешения и ваши вопросы</span><span data-en>App data, permissions and your questions</span></dt><dd><span data-ru>Google Gemini. Настройки → DELTrash AI. Без ваших действий ничего не отправляется</span><span data-en>Google Gemini. Settings → DELTrash AI. Nothing is sent without your action</span></dd></div>
+<div><dt><span data-ru>Название пакета при поиске в интернете</span><span data-en>Package name in a web search</span></dt><dd><span data-ru>Ваш браузер и Google. Не нажимайте эту кнопку</span><span data-en>Your browser and Google. Don’t tap that button</span></dd></div>
+</dl><p class="note"><span data-ru>Каждый из сервисов видит и ваш IP-адрес</span><span data-en>Each service also sees your IP address</span></p><details><summary><span data-ru>Шифрование</span><span data-en>Encryption</span></summary><p><span data-ru>Запросы идут по HTTPS. API-ключ Gemini зашифрован через Android Keystore. История, избранное, профили, чаты с ИИ и экспортированные JSON отдельно не шифруются. Сохранённые ответы ИИ и настройки могут попасть в системную резервную копию Android; ключ и история чата исключены.</span><span data-en>Requests use HTTPS. The Gemini API key is encrypted with Android Keystore. History, favorites, profiles, AI chats and exported JSON are not separately encrypted. Saved AI answers and settings may be included in Android system backup; the key and chat history are excluded.</span></p></details>
+
+</section>
+<section class="w">
+<h2><span data-ru>DELTrash AI</span><span data-en>DELTrash AI</span></h2>
+<p class="note"><span data-ru>Необязательный помощник объясняет приложения и их разрешения через Google Gemini API</span><span data-en>An optional assistant that explains apps and their permissions using the Google Gemini API</span></p><ul><li><span data-ru>Нужен свой API-ключ. Он шифруется через Android Keystore и не попадает в резервные копии</span><span data-en>Requires your own API key, encrypted with Android Keystore and excluded from backups</span></li><li><span data-ru>Отключается в Настройки → DELTrash AI. Он не удаляет приложения и не меняет разрешения</span><span data-en>Turn it off in Settings → DELTrash AI. It never removes apps or changes permissions</span></li><li><span data-ru>Ничего не отправляется, пока вы не нажмёте кнопку или не зададите вопрос</span><span data-en>Nothing is sent until you tap a button or ask a question</span></li><li><span data-ru>В Google отправляются: название, пакет, версия, размер APK, даты установки и обновления, статус, разрешения, описание из UAD, ваш вопрос, недавние сообщения об этом приложении и код языка</span><span data-en>Google receives: name, package, version, APK size, install and update dates, status, permissions, UAD description, your question, recent messages about this app and the language code</span></li><li><span data-ru>История чата и ответы хранятся на телефоне</span><span data-en>Chat history and answers are stored on the phone</span></li><li><span data-ru>Действуют <a href="https://ai.google.dev/gemini-api/terms">условия Gemini API</a>. На бесплатном тарифе Google может использовать данные для улучшения продуктов, поэтому не пишите личную информацию</span><span data-en>The <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> apply. On the free tier Google may use data to improve products, so don’t share personal information</span></li><li><span data-ru>ИИ может ошибаться. Проверяйте ответ перед удалением</span><span data-en>AI can be wrong. Check answers before removing anything</span></li></ul>
+</section>
+<section class="w">
+<h2><span data-ru>Скачать</span><span data-en>Download</span></h2>
+<p class="note"><span data-ru>Скачайте готовый APK из последнего релиза, откройте его на телефоне и разрешите установку, если Android спросит</span><span data-en>Download the APK from the latest release, open it on your phone and allow installation if Android asks</span></p><a class="btn" href="https://github.com/kibgamer03/DELTrash/releases/latest"><span data-ru>Скачать APK</span><span data-en>Download APK</span></a>
 </section>
 </main>
 <footer class="w">GPL-3.0, <a href="https://github.com/kibgamer03/DELTrash">GitHub</a></footer>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
-const apps=[['Analytics','com.miui.analytics'],['GetApps','com.xiaomi.mipicks'],['Meta Services','com.facebook.services'],['Meta App Installer','com.facebook.system'],['System UI','com.android.systemui',1]];
-const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-let gone=[],blocked=false,fresh=false;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function text(){const ru=root.lang=='ru';
-$('n').textContent=(ru?'В корзине: ':'In the bin: ')+gone.length;
-$('msg').textContent=blocked?(ru?'System UI защищён, удалить нельзя':'System UI is protected and can’t be removed'):'';
-$('undo').disabled=!gone.length;
-$('gone').innerHTML=gone.map((p,i)=>`<li class="${i==gone.length-1&&fresh?'new':''}"><span>${p}</span></li>`).join('')}
-function draw(){gone=[];blocked=false;
-$('list').innerHTML=apps.map((a,i)=>`<li><button class="row" data-i="${i}"><span>${a[0]}<small>${a[1]}</small></span>${icon(a[2]?'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3':'M7 7l10 10M17 7 7 17')}</button></li>`).join('');text()}
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=apps[b.dataset.i];blocked=!!a[2];
-if(blocked){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');text();return}
-b.disabled=true;
-const from=b.getBoundingClientRect(),bin=$('bin'),to=bin.getBoundingClientRect(),g=b.cloneNode(true);
-const land=()=>{g.remove();if(!b.isConnected)return;gone.push(a[1]);fresh=true;text();fresh=false;bin.classList.add('hit');setTimeout(()=>bin.classList.remove('hit'),400)};
-if(still||!g.animate){land();return}
-g.disabled=false;g.tabIndex=-1;g.setAttribute('aria-hidden','true');
-g.style.cssText=`visibility:visible;position:fixed;left:${from.left}px;top:${from.top}px;width:${from.width}px;pointer-events:none;background:#1b1b1e;z-index:9`;
-document.body.append(g);
-g.animate([{transform:'none',opacity:1},{transform:'translateY(-16px) scale(1.03)',opacity:1,offset:.25},{transform:`translateY(${to.top-from.top}px) scale(.3)`,opacity:0}],{duration:700,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).onfinish=land};
-$('undo').onclick=draw;
 $('shots').innerHTML=[2,4,5,6,7,8,3].map((i,k)=>`<img loading="lazy" width="1080" height="1920" alt="DELTrash Android app screenshot ${k+1}" src="https://raw.githubusercontent.com/kibgamer03/DELTrash/main/fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png">`).join('');
 if('IntersectionObserver'in window&&!still){
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('wait');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});
@@ -165,9 +152,9 @@ const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle(
 if(matchMedia('(hover:none)').matches)document.querySelectorAll('.shots img').forEach(x=>seen.observe(x))}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},load=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function setLang(l){root.lang=l;$('lang').textContent=l=='ru'?'EN':'RU';
-document.title=l=='ru'?'DELTrash: удаление системных приложений без root':'DELTrash: Android debloater without root';text()}
+document.title=l=='ru'?'DELTrash: удаление системных приложений без root':'DELTrash: Android debloater without root'}
 $('lang').onclick=()=>{const l=root.lang=='ru'?'en':'ru';setLang(l);save('l',l)};
-draw();
+
 setLang(load('l')||(navigator.language.startsWith('ru')?'ru':'en'));
 </script>
 </body>
