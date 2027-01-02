@@ -49,7 +49,7 @@ section{transition:opacity .9s var(--e),transform .9s var(--e)}
 .shots img:hover,.shots img.seen{filter:none}
 dl div{display:grid;gap:4px 24px;padding:24px 12px 24px 0;border-top:1px solid var(--line);transition:border-color .5s}
 dt,dd{transition:transform .5s var(--e)}
-@media(hover:hover){dl div:hover{border-color:#ffffff66}dl div:hover>*{transform:translateX(12px)}}
+dl div:hover,dl div:active{border-color:#ffffff66}dl div:hover>*,dl div:active>*{transform:translateX(12px)}
 dt{font-size:20px;font-weight:600}dd{color:var(--soft)}
 ol{padding-left:24px;max-width:40em;color:var(--soft)}ol li{margin-bottom:16px;padding-left:8px}
 details{border-top:1px solid var(--line);padding:20px 0;max-width:48em}
